@@ -98,7 +98,7 @@ function DashboardPage() {
                   <Skeleton className="h-full w-full" />
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={query.data?.spendByMonth}>
+                    <LineChart data={query.data?.spendByMonth ?? []}>
                       <CartesianGrid stroke="var(--border)" vertical={false} />
                       <XAxis dataKey="month" stroke="var(--muted-foreground)" fontSize={12} tickLine={false} />
                       <YAxis stroke="var(--muted-foreground)" fontSize={12} tickLine={false} axisLine={false} />
@@ -132,7 +132,7 @@ function DashboardPage() {
                   <Skeleton className="h-full w-full" />
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={query.data?.orderStatus} layout="vertical" margin={{ left: 12 }}>
+                    <BarChart data={query.data?.orderStatus ?? []} layout="vertical" margin={{ left: 12 }}>
                       <CartesianGrid stroke="var(--border)" horizontal={false} />
                       <XAxis type="number" stroke="var(--muted-foreground)" fontSize={12} tickLine={false} />
                       <YAxis
