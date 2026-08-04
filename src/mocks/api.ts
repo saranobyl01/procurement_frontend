@@ -1,0 +1,210 @@
+import { ApiError } from "@/lib/api-client";
+import type {
+  DashboardSummary,
+  Paginated,
+  Rfq,
+  RfqStatus,
+  Supplier,
+  User,
+} from "@/types";
+import {
+  activity,
+  mockUsers,
+  orderStatusBreakdown,
+  rfqs as seedRfqs,
+  spendByMonth,
+  suppliers as seedSuppliers,
+} from "./data";
+
+const latency = (ms = 320) => new Promise((resolve) => setTimeout(resolve, ms));
+
+let supplierStore: Supplier[] = seedSuppliers.map((s) => ({ ...s }));
+let rfqStore: Rfq[] = seedRfqs.map((r) => ({ ...r }));
+
+export interface SupplierQuery {
+  search?: string;
+  category?: string;
+  status?: string;
+  favoritesOnly?: boolean;
+  sortBy?: "name" | "rating" | "onTimeRate" | "createdAt";
+  sortDir?: "asc" | "desc";
+  page?: number;
+  pageSize?: number;
+}
+
+export const mockApi = {
+  async login(email: string, password: string): Promise<{ token: string; user: User }> {
+    await latency(600);
+    if (!email.includes("@") || password.length < 6) {
+      throw new ApiError("Invalid email or password.", 401);
+    }
+    const lower = email.toLowerCase();
+    const user = lower.includes("supplier")
+      ? mockUsers["supplier"]!
+      : lower.includes("admin")
+        ? mockUsers["admin"]!
+        : mockUsers["buyer"]!;
+    return { token: `mock.${btoa(lower)}.jwt`, user: { ...user, email } };
+  },
+
+  async loginAs(role: "buyer" | "supplier" | "admin"): Promise<{ token: string; user: User }> {
+    await latency(400);
+    const user = mockUsers[role]!;
+    return { token: `mock.${role}.jwt`, user };
+  },
+
+  async requestPasswordReset(email: string): Promise<void> {
+    await latency(700);
+    if (!email.includes("@")) throw new ApiError("Enter a valid email address.", 400);
+  },
+
+  async resetPassword(password: string): Promise<void> {
+    await latency(700);
+    if (password.length < 8) throw new ApiError("Password must be at least 8 characters.", 400);
+  },
+
+  async getDashboardSummary(): Promise<DashboardSummary> {
+    await latency();
+    return {
+      activeSuppliers: supplierStore.filter((s) => s.status === "active").length,
+      pendingRfqs: rfqStore.filter((r) => r.status === "sent" || r.status === "viewed").length,
+      openOrders: 27,
+      shipmentsInTransit: 9,
+      spendByMonth,
+      rfqFunnel: (["draft", "sent", "viewed", "responded", "closed"] as RfqStatus[]).map((stage) => ({
+        stage: stage.charAt(0).toUpperCase() + stage.slice(1),
+        count: rfqStore.filter((r) => r.status === stage).length,
+      })),
+      orderStatus: orderStatusBreakdown,
+      activity,
+    };
+  },
+
+  async listSuppliers(query: SupplierQuery = {}): Promise<Paginated<Supplier>> {
+    await latency();
+    const {
+      search = "",
+      category = "all",
+      status = "all",
+      favoritesOnly = false,
+      sortBy = "name",
+      sortDir = "asc",
+      page = 1,
+      pageSize = 8,
+    } = query;
+
+    const term = search.trim().toLowerCase();
+    let rows = supplierStore.filter((s) => {
+      if (term && ![s.name, s.category, s.country, s.contactName].some((v) => v.toLowerCase().includes(term)))
+        return false;
+      if (category !== "all" && s.category !== category) return false;
+      if (status !== "all" && s.status !== status) return false;
+      if (favoritesOnly && !s.favorite) return false;
+      return true;
+    });
+
+    rows = [...rows].sort((a, b) => {
+      const av = a[sortBy];
+      const bv = b[sortBy];
+      const cmp = typeof av === "number" && typeof bv === "number" ? av - bv : String(av).localeCompare(String(bv));
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+
+    const total = rows.length;
+    const start = (page - 1) * pageSize;
+    return { items: rows.slice(start, start + pageSize), total, page, pageSize };
+  },
+
+  async getSupplier(id: string): Promise<Supplier> {
+    await latency(240);
+    const found = supplierStore.find((s) => s.id === id);
+    if (!found) throw new ApiError("Supplier not found.", 404);
+    return found;
+  },
+
+  async supplierCategories(): Promise<string[]> {
+    await latency(120);
+    return Array.from(new Set(supplierStore.map((s) => s.category))).sort();
+  },
+
+  async createSupplier(input: Omit<Supplier, "id" | "createdAt" | "favorite" | "openOrders">): Promise<Supplier> {
+    await latency(500);
+    const supplier: Supplier = {
+      ...input,
+      id: `s-${1000 + supplierStore.length + 1}`,
+      favorite: false,
+      openOrders: 0,
+      createdAt: new Date().toISOString().slice(0, 10),
+    };
+    supplierStore = [supplier, ...supplierStore];
+    return supplier;
+  },
+
+  async updateSupplier(id: string, patch: Partial<Supplier>): Promise<Supplier> {
+    await latency(450);
+    const index = supplierStore.findIndex((s) => s.id === id);
+    if (index === -1) throw new ApiError("Supplier not found.", 404);
+    const next = { ...supplierStore[index]!, ...patch };
+    supplierStore[index] = next;
+    return next;
+  },
+
+  async deleteSuppliers(ids: string[]): Promise<void> {
+    await latency(400);
+    supplierStore = supplierStore.filter((s) => !ids.includes(s.id));
+  },
+
+  async toggleFavorite(id: string): Promise<Supplier> {
+    await latency(180);
+    const index = supplierStore.findIndex((s) => s.id === id);
+    if (index === -1) throw new ApiError("Supplier not found.", 404);
+    const next = { ...supplierStore[index]!, favorite: !supplierStore[index]!.favorite };
+    supplierStore[index] = next;
+    return next;
+  },
+
+  async listRfqs(query: { search?: string; status?: string } = {}): Promise<Rfq[]> {
+    await latency();
+    const term = (query.search ?? "").trim().toLowerCase();
+    return rfqStore.filter((r) => {
+      if (term && ![r.title, r.reference, r.category].some((v) => v.toLowerCase().includes(term))) return false;
+      if (query.status && query.status !== "all" && r.status !== query.status) return false;
+      return true;
+    });
+  },
+
+  async getRfq(id: string): Promise<Rfq> {
+    await latency(240);
+    const found = rfqStore.find((r) => r.id === id);
+    if (!found) throw new ApiError("RFQ not found.", 404);
+    return found;
+  },
+
+  async createRfq(input: Omit<Rfq, "id" | "reference" | "createdAt" | "responses">): Promise<Rfq> {
+    await latency(600);
+    const seq = 43 + rfqStore.length;
+    const rfq: Rfq = {
+      ...input,
+      id: `r-${4000 + rfqStore.length + 1}`,
+      reference: `RFQ-2026-${String(seq).padStart(4, "0")}`,
+      createdAt: new Date().toISOString().slice(0, 10),
+      responses: [],
+    };
+    rfqStore = [rfq, ...rfqStore];
+    return rfq;
+  },
+
+  async updateRfq(id: string, patch: Partial<Rfq>): Promise<Rfq> {
+    await latency(450);
+    const index = rfqStore.findIndex((r) => r.id === id);
+    if (index === -1) throw new ApiError("RFQ not found.", 404);
+    const next = { ...rfqStore[index]!, ...patch };
+    rfqStore[index] = next;
+    return next;
+  },
+
+  async deleteRfq(id: string): Promise<void> {
+    await latency(400);
+    rfqStore = rfqStore.filter((r) => r.id !== id);
+  },
+};
