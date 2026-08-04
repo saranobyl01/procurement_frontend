@@ -171,8 +171,3 @@
     -webkit-font-smoothing: antialiased;
   }
 }
-
-@utility font-display {
-  font-family: var(--font-display);
-  font-feature-settings: "liga" 1;
-}
