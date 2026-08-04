@@ -55,7 +55,7 @@ function DashboardPage() {
               <Link to="/suppliers">Add supplier</Link>
             </Button>
             <Button asChild size="sm">
-              <Link to="/rfqs/new">
+              <Link to="/rfqs">
                 <Plus strokeWidth={1.5} />
                 New RFQ
               </Link>
