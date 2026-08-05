@@ -41,7 +41,7 @@ export function AuthLayout({
       <main className="flex items-center justify-center px-5 py-12 sm:px-10">
         <div className="w-full max-w-sm">
           <div className="lg:hidden">
-            <BrandMark />
+            <BrandMark tone="dark" />
           </div>
           <h1 className="font-display mt-8 text-2xl font-semibold tracking-tight lg:mt-0">{title}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>

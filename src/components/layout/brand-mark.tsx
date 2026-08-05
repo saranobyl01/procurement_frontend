@@ -1,22 +1,49 @@
 import { cn } from "@/lib/utils";
+import monogram from "@/assets/hk-monogram.png.asset.json";
+import wordmarkLight from "@/assets/hk-wordmark-light.png.asset.json";
+import wordmarkDark from "@/assets/hk-wordmark-dark.png.asset.json";
 
-export function BrandMark({ compact = false, className }: { compact?: boolean; className?: string }) {
+export function BrandMark({
+  compact = false,
+  tone = "light",
+  className,
+}: {
+  compact?: boolean;
+  /** "light" = cream wordmark for navy surfaces, "dark" = navy wordmark for warm-white surfaces. */
+  tone?: "light" | "dark";
+  className?: string;
+}) {
+  if (compact) {
+    return (
+      <div className={cn("flex items-center", className)}>
+        <img
+          src={monogram.url}
+          alt="Heath &amp; Keane"
+          width={32}
+          height={32}
+          className="h-8 w-8 shrink-0 rounded-md object-cover"
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className={cn("flex items-center gap-2.5", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
+      <img
+        src={tone === "dark" ? wordmarkDark.url : wordmarkLight.url}
+        alt="Heath &amp; Keane"
+        width={778}
+        height={324}
+        className="h-auto w-[132px] max-w-full object-contain"
+      />
       <span
-        aria-hidden="true"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-gold/50 text-[0.7rem] font-semibold tracking-[0.08em] text-gold"
+        className={cn(
+          "truncate text-[0.6rem] tracking-[0.22em] uppercase",
+          tone === "dark" ? "text-muted-foreground" : "text-gold/80",
+        )}
       >
-        HK
+        Procurement
       </span>
-      {!compact ? (
-        <span className="min-w-0 leading-tight">
-          <span className="font-display block truncate text-sm font-semibold tracking-wide">Heath &amp; Keane</span>
-          <span className="block truncate text-[0.65rem] tracking-[0.14em] text-muted-foreground uppercase">
-            Procurement
-          </span>
-        </span>
-      ) : null}
     </div>
   );
 }
