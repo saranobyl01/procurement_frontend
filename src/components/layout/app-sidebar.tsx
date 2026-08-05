@@ -53,7 +53,7 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarHeader className="h-16 justify-center border-b border-sidebar-border px-3">
-        <BrandMark compact={collapsed} className={collapsed ? undefined : "[&>span]:hidden"} />
+        <BrandMark compact={collapsed} className={collapsed ? "" : "[&>span]:hidden"} />
       </SidebarHeader>
       <SidebarContent className="pt-2">
         <SidebarGroup>
