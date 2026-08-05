@@ -45,3 +45,17 @@ export const useAuthStore = create<AuthState>()(
     },
   ),
 );
+
+/**
+ * During SSR the persisted store never rehydrates, so the `hydrated` flag has
+ * to be settled explicitly on the client once the store exists.
+ */
+if (typeof window !== "undefined") {
+  if (useAuthStore.persist.hasHydrated()) {
+    useAuthStore.setState({ hydrated: true });
+  }
+  useAuthStore.persist.onFinishHydration(() => {
+    useAuthStore.setState({ hydrated: true });
+  });
+  void useAuthStore.persist.rehydrate();
+}
