@@ -1,7 +1,10 @@
 import { cn } from "@/lib/utils";
-import monogram from "@/assets/hk-monogram.png.asset.json";
-import wordmarkLight from "@/assets/hk-wordmark-light.png.asset.json";
-import wordmarkDark from "@/assets/hk-wordmark-dark.png.asset.json";
+// import monogram from "@/assets/hk-monogram.png.asset.json";
+// import wordmarkLight from "@/assets/hk-wordmark-light.png.asset.json";
+// import wordmarkDark from "@/assets/hk-wordmark-dark.png.asset.json";
+import monogram from "@/assets/hk-monogram.png";
+import wordmarkLight from "@/assets/hk-wordmark-light.png";
+import wordmarkDark from "@/assets/hk-wordmark-dark.png";
 
 export function BrandMark({
   compact = false,
