@@ -20,7 +20,7 @@ export function BrandMark({
     return (
       <div className={cn("flex items-center", className)}>
         <img
-          src={monogram.url}
+          src={monogram}
           alt="Heath &amp; Keane"
           width={32}
           height={32}
@@ -33,7 +33,7 @@ export function BrandMark({
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <img
-        src={tone === "dark" ? wordmarkDark.url : wordmarkLight.url}
+        src={tone === "dark" ? wordmarkDark : wordmarkLight}
         alt="Heath &amp; Keane"
         width={778}
         height={324}
