@@ -1,5 +1,6 @@
 import { ApiError } from "@/lib/api-client";
 import type {
+  ActivityEntry,
   DashboardSummary,
   Paginated,
   Rfq,
@@ -20,6 +21,7 @@ const latency = (ms = 320) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let supplierStore: Supplier[] = seedSuppliers.map((s) => ({ ...s }));
 let rfqStore: Rfq[] = seedRfqs.map((r) => ({ ...r }));
+let activityLog: typeof activity = [...activity];
 
 export interface SupplierQuery {
   search?: string;
@@ -30,6 +32,22 @@ export interface SupplierQuery {
   sortDir?: "asc" | "desc";
   page?: number;
   pageSize?: number;
+}
+
+export interface RfqQuery {
+  search?: string;
+  status?: "all" | RfqStatus;
+}
+
+function pushActivity(type: ActivityEntry["type"], message: string, actor: string) {
+  activityLog.unshift({
+    id: `a-${Date.now()}`,
+    type,
+    message,
+    actor,
+    timestamp: new Date().toISOString(),
+  });
+  activityLog = activityLog.slice(0, 50);
 }
 
 export const mockApi = {
@@ -76,7 +94,7 @@ export const mockApi = {
         count: rfqStore.filter((r) => r.status === stage).length,
       })),
       orderStatus: orderStatusBreakdown,
-      activity,
+      activity: activityLog,
     };
   },
 
@@ -163,7 +181,7 @@ export const mockApi = {
     return next;
   },
 
-  async listRfqs(query: { search?: string; status?: string } = {}): Promise<Rfq[]> {
+  async listRfqs(query: RfqQuery = {}): Promise<Rfq[]> {
     await latency();
     const term = (query.search ?? "").trim().toLowerCase();
     return rfqStore.filter((r) => {
@@ -191,6 +209,7 @@ export const mockApi = {
       responses: [],
     };
     rfqStore = [rfq, ...rfqStore];
+    pushActivity("rfq", `${rfq.reference} created as ${rfq.status}`, "Amelia Hart");
     return rfq;
   },
 
@@ -200,11 +219,39 @@ export const mockApi = {
     if (index === -1) throw new ApiError("RFQ not found.", 404);
     const next = { ...rfqStore[index]!, ...patch };
     rfqStore[index] = next;
+    pushActivity("rfq", `${next.reference} updated`, "Amelia Hart");
     return next;
   },
 
   async deleteRfq(id: string): Promise<void> {
     await latency(400);
+    const rfq = rfqStore.find((r) => r.id === id);
     rfqStore = rfqStore.filter((r) => r.id !== id);
+    if (rfq) pushActivity("rfq", `${rfq.reference} deleted`, "Amelia Hart");
+  },
+
+  async sendRfq(id: string): Promise<Rfq> {
+    await latency(500);
+    const index = rfqStore.findIndex((r) => r.id === id);
+    if (index === -1) throw new ApiError("RFQ not found.", 404);
+    const next = { ...rfqStore[index]!, status: "sent" as RfqStatus };
+    rfqStore[index] = next;
+    pushActivity("rfq", `${next.reference} sent to ${next.supplierIds.length} suppliers`, "Amelia Hart");
+    return next;
+  },
+
+  async closeRfq(id: string): Promise<Rfq> {
+    await latency(400);
+    const index = rfqStore.findIndex((r) => r.id === id);
+    if (index === -1) throw new ApiError("RFQ not found.", 404);
+    const next = { ...rfqStore[index]!, status: "closed" as RfqStatus };
+    rfqStore[index] = next;
+    pushActivity("rfq", `${next.reference} closed`, "Amelia Hart");
+    return next;
+  },
+
+  async rfqCategories(): Promise<string[]> {
+    await latency(120);
+    return Array.from(new Set(rfqStore.map((r) => r.category))).sort();
   },
 };

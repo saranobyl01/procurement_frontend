@@ -275,7 +275,28 @@ export const rfqs: Rfq[] = [
     items: [
       { id: "i-1", description: "Deep groove ball bearing 6205-2RS", quantity: 12000, unit: "pcs", targetPrice: 2.4 },
     ],
-    responses: [],
+    responses: [
+      {
+        supplierId: "s-1002",
+        supplierName: "Kanto Precision Components",
+        unitPrice: 2.35,
+        totalPrice: 28200,
+        leadTimeDays: 35,
+        incoterm: "FCA",
+        validUntil: "2026-09-10",
+        notes: "Made in Japan, batch sizes above 10k pcs.",
+      },
+      {
+        supplierId: "s-1011",
+        supplierName: "Nordic Industrial Parts",
+        unitPrice: 2.18,
+        totalPrice: 26160,
+        leadTimeDays: 42,
+        incoterm: "DAP",
+        validUntil: "2026-09-05",
+        notes: "Competitive price; stock held in Gothenburg.",
+      },
+    ],
   },
   {
     id: "r-4003",

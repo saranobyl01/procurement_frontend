@@ -27,6 +27,22 @@ export interface Supplier {
 
 export type RfqStatus = "draft" | "sent" | "viewed" | "responded" | "closed";
 
+export const RFQ_STATUSES: RfqStatus[] = ["draft", "sent", "viewed", "responded", "closed"];
+
+export interface RfqFormData {
+  title: string;
+  category: string;
+  currency: string;
+  deliveryTerms: string;
+  dueDate: string;
+  notes: string;
+  items: RfqLineItem[];
+  supplierIds: string[];
+  status: RfqStatus;
+}
+
+
+
 export interface RfqLineItem {
   id: string;
   description: string;
