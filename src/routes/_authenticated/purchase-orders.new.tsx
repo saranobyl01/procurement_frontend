@@ -82,20 +82,16 @@ function NewPurchaseOrderPage() {
   });
 
   useEffect(() => {
-    console.log("reset effect", { quotation: !!quotation, suppliers: suppliers?.items.length, supplierId: quotation?.supplierId });
     if (!quotation || !suppliers?.items.length) return;
     const today = new Date();
     const delivery = new Date(today);
     delivery.setDate(today.getDate() + 14);
-    form.reset({
-      supplierId: quotation.supplierId,
-      incoterm: quotation.incoterm,
-      orderDate: today.toISOString().slice(0, 10),
-      expectedDelivery: delivery.toISOString().slice(0, 10),
-      notes: quotation.notes || "",
-      items: quotation.items.map((item) => ({ ...item })),
-    });
-    console.log("reset done", { supplierId: quotation.supplierId });
+    form.setValue("supplierId", quotation.supplierId);
+    form.setValue("incoterm", quotation.incoterm);
+    form.setValue("orderDate", today.toISOString().slice(0, 10));
+    form.setValue("expectedDelivery", delivery.toISOString().slice(0, 10));
+    form.setValue("notes", quotation.notes || "");
+    form.setValue("items", quotation.items.map((item) => ({ ...item })));
   }, [quotation, suppliers, form]);
 
   const items = useFieldArray({ control: form.control, name: "items" });
