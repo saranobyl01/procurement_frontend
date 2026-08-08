@@ -39,14 +39,14 @@ export const Route = createFileRoute("/_authenticated/quotations/")({
 });
 
 function QuotationsPage() {
-  const { status, q } = Route.useSearch();
-  const [query, setQuery] = useState(q);
+  const search = Route.useSearch() as { status: QuotationStatus | "all"; q: string };
+  const [query, setQuery] = useState(search.q);
   const debouncedQuery = useDebouncedValue(query, 250);
   const queryClient = useQueryClient();
 
   const { data: quotations = [], isLoading } = useQuery({
-    queryKey: ["quotations", status, debouncedQuery],
-    queryFn: () => mockApi.listQuotations({ status, search: debouncedQuery }),
+    queryKey: ["quotations", search.status, debouncedQuery],
+    queryFn: () => mockApi.listQuotations({ status: search.status, search: debouncedQuery }),
   });
 
   const award = useMutation({
@@ -67,17 +67,18 @@ function QuotationsPage() {
       <PageHeader
         title="Quotations"
         description="Compare supplier quotes and award winning bids."
-      >
-        <Button asChild variant="outline" size="sm">
-          <Link to="/quotations/new">Enter manual quote</Link>
-        </Button>
-      </PageHeader>
+        actions={
+          <Button asChild variant="outline" size="sm">
+            <Link to="/quotations/new">Enter manual quote</Link>
+          </Button>
+        }
+      />
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Tabs
-          value={status}
+          value={search.status}
           onValueChange={(value) =>
-            Route.useNavigate()({ search: (prev) => ({ ...prev, status: value }) })
+            Route.useNavigate()({ search: { ...search, status: value as QuotationStatus | "all" } })
           }
         >
           <TabsList className="bg-muted">
