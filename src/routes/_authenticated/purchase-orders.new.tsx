@@ -82,6 +82,7 @@ function NewPurchaseOrderPage() {
   });
 
   useEffect(() => {
+    console.log("reset effect", { quotation: !!quotation, suppliers: suppliers?.items.length, supplierId: quotation?.supplierId });
     if (!quotation || !suppliers?.items.length) return;
     const today = new Date();
     const delivery = new Date(today);
@@ -94,6 +95,7 @@ function NewPurchaseOrderPage() {
       notes: quotation.notes || "",
       items: quotation.items.map((item) => ({ ...item })),
     });
+    console.log("reset done", { supplierId: quotation.supplierId });
   }, [quotation, suppliers, form]);
 
   const items = useFieldArray({ control: form.control, name: "items" });
