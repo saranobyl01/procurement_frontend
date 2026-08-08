@@ -39,7 +39,7 @@ export const Route = createFileRoute("/_authenticated/quotations/")({
 });
 
 function QuotationsPage() {
-  const search = Route.useSearch() as { status: QuotationStatus | "all"; q: string };
+  const search = Route.useSearch() as unknown as { status: QuotationStatus | "all"; q: string };
   const [query, setQuery] = useState(search.q);
   const debouncedQuery = useDebouncedValue(query, 250);
   const queryClient = useQueryClient();
