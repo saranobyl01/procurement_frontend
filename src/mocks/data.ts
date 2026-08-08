@@ -701,10 +701,11 @@ export const spendByMonth = [
 ];
 
 export const orderStatusBreakdown = [
-  { status: "Draft", count: 3 },
-  { status: "Sent", count: 7 },
-  { status: "Accepted", count: 11 },
-  { status: "In Production", count: 9 },
-  { status: "Shipped", count: 6 },
-  { status: "Delivered", count: 14 },
+  { status: "Draft", count: 1 },
+  { status: "Sent", count: 0 },
+  { status: "Confirmed", count: 1 },
+  { status: "In Production", count: 1 },
+  { status: "Shipped", count: 1 },
+  { status: "Delivered", count: 1 },
+  { status: "Cancelled", count: 1 },
 ];
