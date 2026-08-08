@@ -90,7 +90,7 @@ function NewQuotationPage() {
 
   const onSubmit = (values: FormValues) => {
     const rfq = rfqs.find((r) => r.id === values.rfqId);
-    const supplier = suppliers.items.find((s) => s.id === values.supplierId);
+    const supplier = (suppliers?.items ?? []).find((s) => s.id === values.supplierId);
     if (!rfq || !supplier) return;
     const total = values.items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
     create.mutate({
@@ -100,6 +100,7 @@ function NewQuotationPage() {
       status: "pending",
       currency: rfq.currency,
       totalPrice: total,
+      notes: values.notes || "",
       items: values.items.map((item, i) => ({
         id: `qi-${Date.now()}-${i}`,
         ...item,
