@@ -301,7 +301,7 @@ export const mockApi = {
     await latency(500);
     const rfq = rfqStore.find((r) => r.id === rfqId);
     if (!rfq) throw new ApiError("RFQ not found.", 404);
-    const items: typeof rfq.items = [];
+    const items: QuotationLineItem[] = [];
     let total = 0;
     for (const item of rfq.items) {
       const unitPrice = response.unitPrice;
