@@ -53,10 +53,12 @@ function NewQuotationPage() {
     queryKey: ["rfqs"],
     queryFn: () => mockApi.listRfqs(),
   });
-  const { data: suppliers = [] } = useQuery({
+  const { data: suppliers } = useQuery<Paginated<Supplier>>({
     queryKey: ["suppliers"],
     queryFn: () => mockApi.listSuppliers({ pageSize: 100 }),
   });
+
+  const supplierOptions = suppliers?.items ?? [];
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
