@@ -81,7 +81,7 @@ function RfqDetailPage() {
     <div className="space-y-6">
       <div className="flex items-start gap-4">
         <Button variant="outline" size="icon" asChild className="shrink-0">
-          <Link to="/rfqs">
+          <Link to="/rfqs" search={{ status: "all", q: "" }}>
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
