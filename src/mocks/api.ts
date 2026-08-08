@@ -264,4 +264,173 @@ export const mockApi = {
     await latency(120);
     return Array.from(new Set(rfqStore.map((r) => r.category))).sort();
   },
+
+  async listQuotations(query: { search?: string; status?: QuotationStatus | "all"; rfqId?: string } = {}): Promise<Quotation[]> {
+    await latency();
+    const term = (query.search ?? "").trim().toLowerCase();
+    return quotationStore.filter((q) => {
+      if (term && ![q.reference, q.rfqReference, q.supplierName].some((v) => v.toLowerCase().includes(term))) return false;
+      if (query.status && query.status !== "all" && q.status !== query.status) return false;
+      if (query.rfqId && q.rfqId !== query.rfqId) return false;
+      return true;
+    });
+  },
+
+  async getQuotation(id: string): Promise<Quotation> {
+    await latency(240);
+    const found = quotationStore.find((q) => q.id === id);
+    if (!found) throw new ApiError("Quotation not found.", 404);
+    return found;
+  },
+
+  async createQuotation(input: Omit<Quotation, "id" | "reference" | "createdAt">): Promise<Quotation> {
+    await latency(500);
+    const seq = 51 + quotationStore.length;
+    const quotation: Quotation = {
+      ...input,
+      id: `q-${5000 + quotationStore.length + 1}`,
+      reference: `Q-2026-${String(seq).padStart(4, "0")}`,
+      createdAt: new Date().toISOString().slice(0, 10),
+    };
+    quotationStore = [quotation, ...quotationStore];
+    pushActivity("quotation", `${quotation.reference} created for ${quotation.rfqReference}`, "Amelia Hart");
+    return quotation;
+  },
+
+  async createQuotationFromRfqResponse(rfqId: string, response: RfqResponse): Promise<Quotation> {
+    await latency(500);
+    const rfq = rfqStore.find((r) => r.id === rfqId);
+    if (!rfq) throw new ApiError("RFQ not found.", 404);
+    const items: typeof rfq.items = [];
+    let total = 0;
+    for (const item of rfq.items) {
+      const unitPrice = response.unitPrice;
+      const lineTotal = unitPrice * item.quantity;
+      total += lineTotal;
+      items.push({
+        id: `qi-${Date.now()}-${item.id}`,
+        description: item.description,
+        quantity: item.quantity,
+        unit: item.unit,
+        unitPrice,
+        totalPrice: lineTotal,
+      });
+    }
+    const seq = 51 + quotationStore.length;
+    const quotation: Quotation = {
+      id: `q-${5000 + quotationStore.length + 1}`,
+      reference: `Q-2026-${String(seq).padStart(4, "0")}`,
+      rfqId: rfq.id,
+      rfqReference: rfq.reference,
+      supplierId: response.supplierId,
+      supplierName: response.supplierName,
+      status: "pending",
+      currency: rfq.currency,
+      incoterm: response.incoterm,
+      leadTimeDays: response.leadTimeDays,
+      validUntil: response.validUntil,
+      totalPrice: total,
+      notes: response.notes,
+      items,
+      createdAt: new Date().toISOString().slice(0, 10),
+    };
+    quotationStore = [quotation, ...quotationStore];
+    pushActivity("quotation", `${quotation.reference} created from ${rfq.reference}`, "Amelia Hart");
+    return quotation;
+  },
+
+  async awardQuotation(id: string): Promise<Quotation> {
+    await latency(500);
+    const index = quotationStore.findIndex((q) => q.id === id);
+    if (index === -1) throw new ApiError("Quotation not found.", 404);
+    const quotation = quotationStore[index]!;
+    if (quotation.status !== "pending") throw new ApiError("Only pending quotations can be awarded.", 400);
+    quotationStore = quotationStore.map((q) =>
+      q.rfqId === quotation.rfqId && q.id !== id && q.status === "pending" ? { ...q, status: "rejected" as QuotationStatus } : q,
+    );
+    const awarded = { ...quotation, status: "awarded" as QuotationStatus, awardedAt: new Date().toISOString().slice(0, 10) };
+    quotationStore[index] = awarded;
+    const rfqIndex = rfqStore.findIndex((r) => r.id === quotation.rfqId);
+    if (rfqIndex !== -1) {
+      rfqStore[rfqIndex] = { ...rfqStore[rfqIndex]!, status: "closed" as RfqStatus };
+    }
+    pushActivity("quotation", `${awarded.reference} awarded for ${awarded.rfqReference}`, "Amelia Hart");
+    return awarded;
+  },
+
+  async rejectQuotation(id: string): Promise<Quotation> {
+    await latency(400);
+    const index = quotationStore.findIndex((q) => q.id === id);
+    if (index === -1) throw new ApiError("Quotation not found.", 404);
+    const next = { ...quotationStore[index]!, status: "rejected" as QuotationStatus };
+    quotationStore[index] = next;
+    pushActivity("quotation", `${next.reference} rejected for ${next.rfqReference}`, "Amelia Hart");
+    return next;
+  },
+
+  async deleteQuotation(id: string): Promise<void> {
+    await latency(400);
+    const quotation = quotationStore.find((q) => q.id === id);
+    quotationStore = quotationStore.filter((q) => q.id !== id);
+    if (quotation) pushActivity("quotation", `${quotation.reference} deleted`, "Amelia Hart");
+  },
+
+  async listPurchaseOrders(query: { search?: string; status?: PoStatus | "all"; supplierId?: string } = {}): Promise<PurchaseOrder[]> {
+    await latency();
+    const term = (query.search ?? "").trim().toLowerCase();
+    return purchaseOrderStore.filter((po) => {
+      if (term && ![po.reference, po.supplierName].some((v) => v.toLowerCase().includes(term))) return false;
+      if (query.status && query.status !== "all" && po.status !== query.status) return false;
+      if (query.supplierId && po.supplierId !== query.supplierId) return false;
+      return true;
+    });
+  },
+
+  async getPurchaseOrder(id: string): Promise<PurchaseOrder> {
+    await latency(240);
+    const found = purchaseOrderStore.find((po) => po.id === id);
+    if (!found) throw new ApiError("Purchase order not found.", 404);
+    return found;
+  },
+
+  async createPurchaseOrder(input: Omit<PurchaseOrder, "id" | "reference" | "createdAt" | "history">): Promise<PurchaseOrder> {
+    await latency(600);
+    const seq = 90 + purchaseOrderStore.length;
+    const now = new Date().toISOString();
+    const po: PurchaseOrder = {
+      ...input,
+      id: `po-${6000 + purchaseOrderStore.length + 1}`,
+      reference: `PO-2026-${String(seq).padStart(4, "0")}`,
+      history: [{ status: "draft", timestamp: now, note: "PO created" }],
+      createdAt: now.slice(0, 10),
+    };
+    purchaseOrderStore = [po, ...purchaseOrderStore];
+    pushActivity("order", `${po.reference} created for ${po.supplierName}`, "Amelia Hart");
+    return po;
+  },
+
+  async updatePurchaseOrderStatus(id: string, status: PoStatus, note?: string): Promise<PurchaseOrder> {
+    await latency(400);
+    const index = purchaseOrderStore.findIndex((po) => po.id === id);
+    if (index === -1) throw new ApiError("Purchase order not found.", 404);
+    const current = purchaseOrderStore[index]!;
+    if (current.status === "cancelled" || current.status === "delivered") {
+      throw new ApiError("Cannot change status of a completed or cancelled order.", 400);
+    }
+    const next = {
+      ...current,
+      status,
+      history: [...current.history, { status, timestamp: new Date().toISOString(), note: note ?? `Status changed to ${status}` }],
+    };
+    purchaseOrderStore[index] = next;
+    pushActivity("order", `${next.reference} marked as ${status.replace(/_/g, " ")}`, "Amelia Hart");
+    return next;
+  },
+
+  async deletePurchaseOrder(id: string): Promise<void> {
+    await latency(400);
+    const po = purchaseOrderStore.find((p) => p.id === id);
+    purchaseOrderStore = purchaseOrderStore.filter((p) => p.id !== id);
+    if (po) pushActivity("order", `${po.reference} deleted`, "Amelia Hart");
+  },
 };
