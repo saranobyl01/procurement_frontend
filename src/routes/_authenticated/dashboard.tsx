@@ -167,7 +167,7 @@ function DashboardPage() {
               <div className="flex items-center justify-between border-b border-border px-5 py-4">
                 <h2 className="text-sm font-medium">Recent activity</h2>
                 <Button asChild variant="ghost" size="sm">
-                  <Link to="/rfqs">
+                  <Link to="/rfqs" search={{ status: "all", q: "" }}>
                     View RFQs
                     <ArrowUpRight strokeWidth={1.5} />
                   </Link>
