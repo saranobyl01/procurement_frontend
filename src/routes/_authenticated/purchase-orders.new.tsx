@@ -243,6 +243,7 @@ function NewPurchaseOrderPage() {
           </Button>
         </div>
       </form>
+      )}
     </div>
   );
 }
