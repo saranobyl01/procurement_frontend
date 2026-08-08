@@ -18,6 +18,20 @@ export function RfqResponseComparison({ rfq }: { rfq: Rfq }) {
   const responses = rfq.responses;
   const cheapest = bestBy(responses, "unitPrice");
   const fastest = bestBy(responses, "leadTimeDays");
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  const createQuote = useMutation({
+    mutationFn: (response: RfqResponse) => mockApi.createQuotationFromRfqResponse(rfq.id, response),
+    onSuccess: (quotation) => {
+      void queryClient.invalidateQueries({ queryKey: ["quotations"] });
+      void queryClient.invalidateQueries({ queryKey: ["rfq", rfq.id] });
+      void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      toast.success(`Quotation ${quotation.reference} created`);
+      navigate({ to: "/quotations/$id", params: { id: quotation.id } });
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
 
   if (!responses.length) {
     return (
@@ -52,7 +66,7 @@ export function RfqResponseComparison({ rfq }: { rfq: Rfq }) {
                 <th className="px-4 py-3 font-medium">Lead time</th>
                 <th className="px-4 py-3 font-medium">Incoterm</th>
                 <th className="px-4 py-3 font-medium">Valid until</th>
-                <th className="px-4 py-3 font-medium">Notes</th>
+                <th className="px-4 py-3 font-medium">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -83,7 +97,17 @@ export function RfqResponseComparison({ rfq }: { rfq: Rfq }) {
                     </td>
                     <td className="px-4 py-3">{response.incoterm}</td>
                     <td className="px-4 py-3">{new Date(response.validUntil).toLocaleDateString()}</td>
-                    <td className="px-4 py-3 max-w-xs text-muted-foreground">{response.notes}</td>
+                    <td className="px-4 py-3">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => createQuote.mutate(response)}
+                        disabled={createQuote.isPending}
+                      >
+                        <Plus className="mr-1 h-3.5 w-3.5" />
+                        Create quote
+                      </Button>
+                    </td>
                   </tr>
                 );
               })}
