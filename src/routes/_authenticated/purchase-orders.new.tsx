@@ -94,7 +94,7 @@ function NewPurchaseOrderPage() {
     const total = values.items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
     create.mutate({
       ...values,
-      quotationId: quotationId || undefined,
+      ...(quotationId ? { quotationId } : {}),
       supplierName: supplier.name,
       status: "draft",
       currency: quotation?.currency || "EUR",
