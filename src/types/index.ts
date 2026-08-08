@@ -80,10 +80,81 @@ export interface Rfq {
 
 export interface ActivityEntry {
   id: string;
-  type: "rfq" | "order" | "shipment" | "supplier" | "document";
+  type: "rfq" | "order" | "shipment" | "supplier" | "document" | "quotation";
   message: string;
   actor: string;
   timestamp: string;
+}
+
+export type QuotationStatus = "pending" | "awarded" | "rejected";
+
+export const QUOTATION_STATUSES: QuotationStatus[] = ["pending", "awarded", "rejected"];
+
+export interface QuotationLineItem {
+  id: string;
+  description: string;
+  quantity: number;
+  unit: string;
+  unitPrice: number;
+  totalPrice: number;
+}
+
+export interface Quotation {
+  id: string;
+  reference: string;
+  rfqId: string;
+  rfqReference: string;
+  supplierId: string;
+  supplierName: string;
+  status: QuotationStatus;
+  currency: string;
+  incoterm: string;
+  leadTimeDays: number;
+  validUntil: string;
+  totalPrice: number;
+  notes: string;
+  items: QuotationLineItem[];
+  createdAt: string;
+  awardedAt?: string;
+}
+
+export type PoStatus = "draft" | "sent" | "confirmed" | "in_production" | "shipped" | "delivered" | "cancelled";
+
+export const PO_STATUSES: PoStatus[] = [
+  "draft",
+  "sent",
+  "confirmed",
+  "in_production",
+  "shipped",
+  "delivered",
+  "cancelled",
+];
+
+export interface PurchaseOrderLineItem {
+  id: string;
+  description: string;
+  quantity: number;
+  unit: string;
+  unitPrice: number;
+  totalPrice: number;
+}
+
+export interface PurchaseOrder {
+  id: string;
+  reference: string;
+  quotationId?: string;
+  supplierId: string;
+  supplierName: string;
+  status: PoStatus;
+  currency: string;
+  incoterm: string;
+  orderDate: string;
+  expectedDelivery: string;
+  totalPrice: number;
+  notes: string;
+  items: PurchaseOrderLineItem[];
+  history: { status: PoStatus; timestamp: string; note: string }[];
+  createdAt: string;
 }
 
 export interface DashboardSummary {
