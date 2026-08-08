@@ -81,7 +81,9 @@ function QuotationDetailPage() {
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
-        <PageHeader title={quotation.reference} description={quotation.rfqReference} className="flex-1" />
+        <div className="flex-1">
+          <PageHeader title={quotation.reference} description={quotation.rfqReference} />
+        </div>
         <div className="flex items-center gap-2">
           {quotation.status === "pending" && (
             <>
