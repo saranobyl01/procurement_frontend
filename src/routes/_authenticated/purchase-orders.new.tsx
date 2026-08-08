@@ -65,24 +65,36 @@ function NewPurchaseOrderPage() {
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      supplierId: quotation?.supplierId || "",
-      incoterm: quotation?.incoterm || "",
+      supplierId: "",
+      incoterm: "",
       orderDate: new Date().toISOString().slice(0, 10),
       expectedDelivery: "",
-      notes: quotation?.notes || "",
-      items: quotation?.items.map((item) => ({ ...item })) || [{ description: "", quantity: 1, unit: "", unitPrice: 0 }],
+      notes: "",
+      items: [{ description: "", quantity: 1, unit: "", unitPrice: 0 }],
     },
   });
+
+  useEffect(() => {
+    if (!quotation) return;
+    form.reset({
+      supplierId: quotation.supplierId,
+      incoterm: quotation.incoterm,
+      orderDate: new Date().toISOString().slice(0, 10),
+      expectedDelivery: "",
+      notes: quotation.notes || "",
+      items: quotation.items.map((item) => ({ ...item })),
+    });
+  }, [quotation, form]);
 
   const items = useFieldArray({ control: form.control, name: "items" });
 
   const create = useMutation({
     mutationFn: mockApi.createPurchaseOrder,
-    onSuccess: () => {
+    onSuccess: (po) => {
       void queryClient.invalidateQueries({ queryKey: ["purchase-orders"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       toast.success("Purchase order created");
-      navigate({ to: "/purchase-orders", search: { status: "all", q: "" } });
+      navigate({ to: "/purchase-orders/$id", params: { id: po.id } });
     },
     onError: (error: Error) => toast.error(error.message),
   });
