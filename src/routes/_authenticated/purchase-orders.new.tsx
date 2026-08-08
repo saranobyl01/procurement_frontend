@@ -82,7 +82,7 @@ function NewPurchaseOrderPage() {
   });
 
   useEffect(() => {
-    if (!quotation) return;
+    if (!quotation || !suppliers?.items.length) return;
     const today = new Date();
     const delivery = new Date(today);
     delivery.setDate(today.getDate() + 14);
@@ -94,7 +94,7 @@ function NewPurchaseOrderPage() {
       notes: quotation.notes || "",
       items: quotation.items.map((item) => ({ ...item })),
     });
-  }, [quotation, form]);
+  }, [quotation, suppliers, form]);
 
   const items = useFieldArray({ control: form.control, name: "items" });
 
@@ -110,6 +110,7 @@ function NewPurchaseOrderPage() {
   });
 
   const supplierOptions = suppliers?.items ?? [];
+  const supplierField = useController({ control: form.control, name: "supplierId" });
 
   const onSubmit = (values: FormValues) => {
     const supplier = supplierOptions.find((s) => s.id === values.supplierId);
