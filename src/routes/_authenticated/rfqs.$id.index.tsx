@@ -68,7 +68,7 @@ function RfqDetailPage() {
       void queryClient.invalidateQueries({ queryKey: ["rfqs"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       toast.success("RFQ deleted");
-      navigate({ to: "/rfqs" });
+      navigate({ to: "/rfqs", search: { status: "all", q: "" } });
     },
     onError: (error: Error) => toast.error(error.message),
   });
