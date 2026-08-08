@@ -29,6 +29,8 @@ const latency = (ms = 320) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let supplierStore: Supplier[] = seedSuppliers.map((s) => ({ ...s }));
 let rfqStore: Rfq[] = seedRfqs.map((r) => ({ ...r }));
+let quotationStore: Quotation[] = seedQuotations.map((q) => ({ ...q }));
+let purchaseOrderStore: PurchaseOrder[] = seedPurchaseOrders.map((po) => ({ ...po }));
 let activityLog: typeof activity = [...activity];
 
 export interface SupplierQuery {
