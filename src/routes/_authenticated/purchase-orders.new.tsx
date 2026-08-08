@@ -134,9 +134,22 @@ function NewPurchaseOrderPage() {
         title="New purchase order"
         description={quotation ? `Generated from ${quotation.reference}` : "Create a new purchase order manually."}
       />
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      {isLoading ? (
         <Card>
-          <CardContent className="grid gap-4 p-6 sm:grid-cols-2">
+          <CardContent className="p-6 space-y-4">
+            <Skeleton className="h-8 w-1/2" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <Card>
+            <CardContent className="grid gap-4 p-6 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="supplierId">Supplier</Label>
               <Select
