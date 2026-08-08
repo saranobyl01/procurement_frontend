@@ -143,18 +143,21 @@ function NewPurchaseOrderPage() {
           <CardContent className="grid gap-4 p-6 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="supplierId">Supplier</Label>
-              <select
-                id="supplierId"
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                {...form.register("supplierId")}
+              <Select
+                value={supplierField.field.value}
+                onValueChange={(value) => supplierField.field.onChange(value)}
               >
-                <option value="">Select supplier</option>
-                {supplierOptions.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="supplierId">
+                  <SelectValue placeholder="Select supplier" />
+                </SelectTrigger>
+                <SelectContent>
+                  {supplierOptions.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {form.formState.errors.supplierId && <p className="text-xs text-destructive">{form.formState.errors.supplierId.message}</p>}
             </div>
             <div className="space-y-2">
