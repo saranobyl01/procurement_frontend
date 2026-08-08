@@ -23,6 +23,9 @@ import { Route as AuthenticatedQuotationsRouteImport } from './routes/_authentic
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedShipmentsRouteImport } from './routes/_authenticated/shipments'
+import { Route as AuthenticatedQuotationsIndexRouteImport } from './routes/_authenticated/quotations.index'
+import { Route as AuthenticatedQuotationsIdRouteImport } from './routes/_authenticated/quotations.$id'
+import { Route as AuthenticatedQuotationsNewRouteImport } from './routes/_authenticated/quotations.new'
 import { Route as AuthenticatedRfqsIndexRouteImport } from './routes/_authenticated/rfqs.index'
 import { Route as AuthenticatedRfqsIdRouteImport } from './routes/_authenticated/rfqs.$id'
 import { Route as AuthenticatedRfqsNewRouteImport } from './routes/_authenticated/rfqs.new'
@@ -100,6 +103,24 @@ const AuthenticatedShipmentsRoute = AuthenticatedShipmentsRouteImport.update({
   path: '/shipments',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedQuotationsIndexRoute =
+  AuthenticatedQuotationsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedQuotationsRoute,
+  } as any)
+const AuthenticatedQuotationsIdRoute =
+  AuthenticatedQuotationsIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => AuthenticatedQuotationsRoute,
+  } as any)
+const AuthenticatedQuotationsNewRoute =
+  AuthenticatedQuotationsNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => AuthenticatedQuotationsRoute,
+  } as any)
 const AuthenticatedRfqsIndexRoute = AuthenticatedRfqsIndexRouteImport.update({
   id: '/rfqs/',
   path: '/rfqs/',
@@ -143,12 +164,15 @@ export interface FileRoutesByFullPath {
   '/documents': typeof AuthenticatedDocumentsRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/purchase-orders': typeof AuthenticatedPurchaseOrdersRoute
-  '/quotations': typeof AuthenticatedQuotationsRoute
+  '/quotations': typeof AuthenticatedQuotationsRouteWithChildren
   '/reports': typeof AuthenticatedReportsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/shipments': typeof AuthenticatedShipmentsRoute
+  '/quotations/$id': typeof AuthenticatedQuotationsIdRoute
+  '/quotations/new': typeof AuthenticatedQuotationsNewRoute
   '/rfqs/$id': typeof AuthenticatedRfqsIdRouteWithChildren
   '/rfqs/new': typeof AuthenticatedRfqsNewRoute
+  '/quotations/': typeof AuthenticatedQuotationsIndexRoute
   '/rfqs/': typeof AuthenticatedRfqsIndexRoute
   '/suppliers/': typeof AuthenticatedSuppliersIndexRoute
   '/rfqs/$id/edit': typeof AuthenticatedRfqsIdEditRoute
@@ -164,11 +188,13 @@ export interface FileRoutesByTo {
   '/documents': typeof AuthenticatedDocumentsRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/purchase-orders': typeof AuthenticatedPurchaseOrdersRoute
-  '/quotations': typeof AuthenticatedQuotationsRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/shipments': typeof AuthenticatedShipmentsRoute
+  '/quotations/$id': typeof AuthenticatedQuotationsIdRoute
+  '/quotations/new': typeof AuthenticatedQuotationsNewRoute
   '/rfqs/new': typeof AuthenticatedRfqsNewRoute
+  '/quotations': typeof AuthenticatedQuotationsIndexRoute
   '/rfqs': typeof AuthenticatedRfqsIndexRoute
   '/suppliers': typeof AuthenticatedSuppliersIndexRoute
   '/rfqs/$id/edit': typeof AuthenticatedRfqsIdEditRoute
@@ -186,12 +212,15 @@ export interface FileRoutesById {
   '/_authenticated/documents': typeof AuthenticatedDocumentsRoute
   '/_authenticated/inventory': typeof AuthenticatedInventoryRoute
   '/_authenticated/purchase-orders': typeof AuthenticatedPurchaseOrdersRoute
-  '/_authenticated/quotations': typeof AuthenticatedQuotationsRoute
+  '/_authenticated/quotations': typeof AuthenticatedQuotationsRouteWithChildren
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/shipments': typeof AuthenticatedShipmentsRoute
+  '/_authenticated/quotations/$id': typeof AuthenticatedQuotationsIdRoute
+  '/_authenticated/quotations/new': typeof AuthenticatedQuotationsNewRoute
   '/_authenticated/rfqs/$id': typeof AuthenticatedRfqsIdRouteWithChildren
   '/_authenticated/rfqs/new': typeof AuthenticatedRfqsNewRoute
+  '/_authenticated/quotations/': typeof AuthenticatedQuotationsIndexRoute
   '/_authenticated/rfqs/': typeof AuthenticatedRfqsIndexRoute
   '/_authenticated/suppliers/': typeof AuthenticatedSuppliersIndexRoute
   '/_authenticated/rfqs/$id/edit': typeof AuthenticatedRfqsIdEditRoute
@@ -213,8 +242,11 @@ export interface FileRouteTypes {
     | '/reports'
     | '/settings'
     | '/shipments'
+    | '/quotations/$id'
+    | '/quotations/new'
     | '/rfqs/$id'
     | '/rfqs/new'
+    | '/quotations/'
     | '/rfqs/'
     | '/suppliers/'
     | '/rfqs/$id/edit'
@@ -230,11 +262,13 @@ export interface FileRouteTypes {
     | '/documents'
     | '/inventory'
     | '/purchase-orders'
-    | '/quotations'
     | '/reports'
     | '/settings'
     | '/shipments'
+    | '/quotations/$id'
+    | '/quotations/new'
     | '/rfqs/new'
+    | '/quotations'
     | '/rfqs'
     | '/suppliers'
     | '/rfqs/$id/edit'
@@ -255,8 +289,11 @@ export interface FileRouteTypes {
     | '/_authenticated/reports'
     | '/_authenticated/settings'
     | '/_authenticated/shipments'
+    | '/_authenticated/quotations/$id'
+    | '/_authenticated/quotations/new'
     | '/_authenticated/rfqs/$id'
     | '/_authenticated/rfqs/new'
+    | '/_authenticated/quotations/'
     | '/_authenticated/rfqs/'
     | '/_authenticated/suppliers/'
     | '/_authenticated/rfqs/$id/edit'
@@ -371,6 +408,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShipmentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/quotations/': {
+      id: '/_authenticated/quotations/'
+      path: '/'
+      fullPath: '/quotations/'
+      preLoaderRoute: typeof AuthenticatedQuotationsIndexRouteImport
+      parentRoute: typeof AuthenticatedQuotationsRoute
+    }
+    '/_authenticated/quotations/$id': {
+      id: '/_authenticated/quotations/$id'
+      path: '/$id'
+      fullPath: '/quotations/$id'
+      preLoaderRoute: typeof AuthenticatedQuotationsIdRouteImport
+      parentRoute: typeof AuthenticatedQuotationsRoute
+    }
+    '/_authenticated/quotations/new': {
+      id: '/_authenticated/quotations/new'
+      path: '/new'
+      fullPath: '/quotations/new'
+      preLoaderRoute: typeof AuthenticatedQuotationsNewRouteImport
+      parentRoute: typeof AuthenticatedQuotationsRoute
+    }
     '/_authenticated/rfqs/': {
       id: '/_authenticated/rfqs/'
       path: '/rfqs'
@@ -416,6 +474,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedQuotationsRouteChildren {
+  AuthenticatedQuotationsIdRoute: typeof AuthenticatedQuotationsIdRoute
+  AuthenticatedQuotationsNewRoute: typeof AuthenticatedQuotationsNewRoute
+  AuthenticatedQuotationsIndexRoute: typeof AuthenticatedQuotationsIndexRoute
+}
+
+const AuthenticatedQuotationsRouteChildren: AuthenticatedQuotationsRouteChildren =
+  {
+    AuthenticatedQuotationsIdRoute: AuthenticatedQuotationsIdRoute,
+    AuthenticatedQuotationsNewRoute: AuthenticatedQuotationsNewRoute,
+    AuthenticatedQuotationsIndexRoute: AuthenticatedQuotationsIndexRoute,
+  }
+
+const AuthenticatedQuotationsRouteWithChildren =
+  AuthenticatedQuotationsRoute._addFileChildren(
+    AuthenticatedQuotationsRouteChildren,
+  )
+
 interface AuthenticatedRfqsIdRouteChildren {
   AuthenticatedRfqsIdEditRoute: typeof AuthenticatedRfqsIdEditRoute
   AuthenticatedRfqsIdIndexRoute: typeof AuthenticatedRfqsIdIndexRoute
@@ -435,7 +511,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDocumentsRoute: typeof AuthenticatedDocumentsRoute
   AuthenticatedInventoryRoute: typeof AuthenticatedInventoryRoute
   AuthenticatedPurchaseOrdersRoute: typeof AuthenticatedPurchaseOrdersRoute
-  AuthenticatedQuotationsRoute: typeof AuthenticatedQuotationsRoute
+  AuthenticatedQuotationsRoute: typeof AuthenticatedQuotationsRouteWithChildren
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedShipmentsRoute: typeof AuthenticatedShipmentsRoute
@@ -451,7 +527,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDocumentsRoute: AuthenticatedDocumentsRoute,
   AuthenticatedInventoryRoute: AuthenticatedInventoryRoute,
   AuthenticatedPurchaseOrdersRoute: AuthenticatedPurchaseOrdersRoute,
-  AuthenticatedQuotationsRoute: AuthenticatedQuotationsRoute,
+  AuthenticatedQuotationsRoute: AuthenticatedQuotationsRouteWithChildren,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedShipmentsRoute: AuthenticatedShipmentsRoute,
