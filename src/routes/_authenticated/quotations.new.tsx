@@ -139,7 +139,7 @@ function NewQuotationPage() {
                 {...form.register("supplierId")}
               >
                 <option value="">Select supplier</option>
-                {suppliers.items.map((s) => (
+                {supplierOptions.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
                   </option>
