@@ -76,11 +76,14 @@ function NewPurchaseOrderPage() {
 
   useEffect(() => {
     if (!quotation) return;
+    const today = new Date();
+    const delivery = new Date(today);
+    delivery.setDate(today.getDate() + 14);
     form.reset({
       supplierId: quotation.supplierId,
       incoterm: quotation.incoterm,
-      orderDate: new Date().toISOString().slice(0, 10),
-      expectedDelivery: "",
+      orderDate: today.toISOString().slice(0, 10),
+      expectedDelivery: delivery.toISOString().slice(0, 10),
       notes: quotation.notes || "",
       items: quotation.items.map((item) => ({ ...item })),
     });
