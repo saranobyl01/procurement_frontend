@@ -32,8 +32,8 @@ export const Route = createFileRoute("/_authenticated/quotations/")({
     ],
   }),
   validateSearch: (search) => ({
-    status: (search.status as QuotationStatus | "all") || "all",
-    q: (search.q as string) || "",
+    status: (search["status"] as QuotationStatus | "all") || "all",
+    q: (search["q"] as string) || "",
   }),
   component: QuotationsPage,
 });
