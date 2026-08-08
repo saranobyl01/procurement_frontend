@@ -58,41 +58,39 @@ function NewPurchaseOrderPage() {
   const queryClient = useQueryClient();
   const { quotationId } = Route.useSearch() as { quotationId?: string };
 
-  const { data: quotation } = useQuery({
+  const { data: quotation, isLoading: isLoadingQuotation } = useQuery({
     queryKey: ["quotations", quotationId],
     queryFn: () => (quotationId ? mockApi.getQuotation(quotationId) : null),
     enabled: Boolean(quotationId),
   });
 
-  const { data: suppliers } = useQuery({
+  const { data: suppliers, isLoading: isLoadingSuppliers } = useQuery({
     queryKey: ["suppliers"],
     queryFn: () => mockApi.listSuppliers({ pageSize: 100 }),
   });
 
-  const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      supplierId: "",
-      incoterm: "",
-      orderDate: new Date().toISOString().slice(0, 10),
-      expectedDelivery: "",
-      notes: "",
-      items: [{ description: "", quantity: 1, unit: "", unitPrice: 0 }],
-    },
-  });
+  const isLoading = isLoadingQuotation || isLoadingSuppliers;
 
-  useEffect(() => {
-    if (!quotation || !suppliers?.items.length) return;
+  const supplierOptions = suppliers?.items ?? [];
+  const initialValues = useMemo(() => {
     const today = new Date();
     const delivery = new Date(today);
     delivery.setDate(today.getDate() + 14);
-    form.setValue("supplierId", quotation.supplierId);
-    form.setValue("incoterm", quotation.incoterm);
-    form.setValue("orderDate", today.toISOString().slice(0, 10));
-    form.setValue("expectedDelivery", delivery.toISOString().slice(0, 10));
-    form.setValue("notes", quotation.notes || "");
-    form.setValue("items", quotation.items.map((item) => ({ ...item })));
-  }, [quotation, suppliers, form]);
+    return {
+      supplierId: quotation?.supplierId || "",
+      incoterm: quotation?.incoterm || "",
+      orderDate: today.toISOString().slice(0, 10),
+      expectedDelivery: quotation ? delivery.toISOString().slice(0, 10) : "",
+      notes: quotation?.notes || "",
+      items: quotation?.items.length ? quotation.items.map((item) => ({ ...item })) : [{ description: "", quantity: 1, unit: "", unitPrice: 0 }],
+    };
+  }, [quotation]);
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: initialValues,
+    values: initialValues,
+  });
 
   const items = useFieldArray({ control: form.control, name: "items" });
 
@@ -107,7 +105,6 @@ function NewPurchaseOrderPage() {
     onError: (error: Error) => toast.error(error.message),
   });
 
-  const supplierOptions = suppliers?.items ?? [];
   const supplierField = useController({ control: form.control, name: "supplierId" });
 
   const onSubmit = (values: FormValues) => {
