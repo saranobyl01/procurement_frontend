@@ -12,6 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import type { Paginated, Supplier } from "@/types";
 
 const schema = z.object({
   rfqId: z.string().min(1, "Select an RFQ"),
