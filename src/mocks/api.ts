@@ -107,7 +107,6 @@ export const mockApi = {
       (s) =>
         s.status === "booked" ||
         s.status === "picked_up" ||
-        s.status === "at_port" ||
         s.status === "in_transit" ||
         s.status === "customs" ||
         s.status === "out_for_delivery",
