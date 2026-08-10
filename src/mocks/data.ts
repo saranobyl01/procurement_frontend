@@ -1,4 +1,4 @@
-import type { ActivityEntry, PurchaseOrder, Quotation, Rfq, Supplier, User } from "@/types";
+import type { ActivityEntry, InventoryItem, PurchaseOrder, Quotation, Rfq, Shipment, Supplier, User } from "@/types";
 
 export const mockUsers: Record<string, User> = {
   buyer: {
