@@ -491,7 +491,7 @@ export const mockApi = {
     const next: Shipment = {
       ...current,
       status,
-      milestones: [...current.milestones, { status, ...milestone }],
+      milestones: [...current.milestones, { status, timestamp: new Date().toISOString(), ...milestone }],
     };
     shipmentStore[index] = next;
     pushActivity("shipment", `${next.reference} marked as ${status.replace(/_/g, " ")} at ${milestone.location}`, "Amelia Hart");
