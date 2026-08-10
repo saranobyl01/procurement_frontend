@@ -17,10 +17,8 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAiRouteImport } from './routes/_authenticated/ai'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authenticated/documents'
-import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
-import { Route as AuthenticatedShipmentsRouteImport } from './routes/_authenticated/shipments'
 import { Route as AuthenticatedInventoryIndexRouteImport } from './routes/_authenticated/inventory.index'
 import { Route as AuthenticatedPurchaseOrdersIndexRouteImport } from './routes/_authenticated/purchase-orders.index'
 import { Route as AuthenticatedPurchaseOrdersIdRouteImport } from './routes/_authenticated/purchase-orders.$id'
@@ -32,6 +30,8 @@ import { Route as AuthenticatedRfqsIndexRouteImport } from './routes/_authentica
 import { Route as AuthenticatedRfqsIdRouteImport } from './routes/_authenticated/rfqs.$id'
 import { Route as AuthenticatedRfqsNewRouteImport } from './routes/_authenticated/rfqs.new'
 import { Route as AuthenticatedShipmentsIndexRouteImport } from './routes/_authenticated/shipments.index'
+import { Route as AuthenticatedShipmentsIdRouteImport } from './routes/_authenticated/shipments.$id'
+import { Route as AuthenticatedShipmentsNewRouteImport } from './routes/_authenticated/shipments.new'
 import { Route as AuthenticatedSuppliersIndexRouteImport } from './routes/_authenticated/suppliers.index'
 import { Route as AuthenticatedRfqsIdIndexRouteImport } from './routes/_authenticated/rfqs.$id.index'
 import { Route as AuthenticatedRfqsIdEditRouteImport } from './routes/_authenticated/rfqs.$id.edit'
@@ -75,11 +75,6 @@ const AuthenticatedDocumentsRoute = AuthenticatedDocumentsRouteImport.update({
   path: '/documents',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedInventoryRoute = AuthenticatedInventoryRouteImport.update({
-  id: '/inventory',
-  path: '/inventory',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -90,16 +85,11 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedShipmentsRoute = AuthenticatedShipmentsRouteImport.update({
-  id: '/shipments',
-  path: '/shipments',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedInventoryIndexRoute =
   AuthenticatedInventoryIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => AuthenticatedInventoryRoute,
+    id: '/inventory/',
+    path: '/inventory/',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPurchaseOrdersIndexRoute =
   AuthenticatedPurchaseOrdersIndexRouteImport.update({
@@ -154,9 +144,21 @@ const AuthenticatedRfqsNewRoute = AuthenticatedRfqsNewRouteImport.update({
 } as any)
 const AuthenticatedShipmentsIndexRoute =
   AuthenticatedShipmentsIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => AuthenticatedShipmentsRoute,
+    id: '/shipments/',
+    path: '/shipments/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedShipmentsIdRoute =
+  AuthenticatedShipmentsIdRouteImport.update({
+    id: '/shipments/$id',
+    path: '/shipments/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedShipmentsNewRoute =
+  AuthenticatedShipmentsNewRouteImport.update({
+    id: '/shipments/new',
+    path: '/shipments/new',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSuppliersIndexRoute =
   AuthenticatedSuppliersIndexRouteImport.update({
@@ -184,16 +186,16 @@ export interface FileRoutesByFullPath {
   '/ai': typeof AuthenticatedAiRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/documents': typeof AuthenticatedDocumentsRoute
-  '/inventory': typeof AuthenticatedInventoryRouteWithChildren
   '/reports': typeof AuthenticatedReportsRoute
   '/settings': typeof AuthenticatedSettingsRoute
-  '/shipments': typeof AuthenticatedShipmentsRouteWithChildren
   '/purchase-orders/$id': typeof AuthenticatedPurchaseOrdersIdRoute
   '/purchase-orders/new': typeof AuthenticatedPurchaseOrdersNewRoute
   '/quotations/$id': typeof AuthenticatedQuotationsIdRoute
   '/quotations/new': typeof AuthenticatedQuotationsNewRoute
   '/rfqs/$id': typeof AuthenticatedRfqsIdRouteWithChildren
   '/rfqs/new': typeof AuthenticatedRfqsNewRoute
+  '/shipments/$id': typeof AuthenticatedShipmentsIdRoute
+  '/shipments/new': typeof AuthenticatedShipmentsNewRoute
   '/inventory/': typeof AuthenticatedInventoryIndexRoute
   '/purchase-orders/': typeof AuthenticatedPurchaseOrdersIndexRoute
   '/quotations/': typeof AuthenticatedQuotationsIndexRoute
@@ -218,6 +220,8 @@ export interface FileRoutesByTo {
   '/quotations/$id': typeof AuthenticatedQuotationsIdRoute
   '/quotations/new': typeof AuthenticatedQuotationsNewRoute
   '/rfqs/new': typeof AuthenticatedRfqsNewRoute
+  '/shipments/$id': typeof AuthenticatedShipmentsIdRoute
+  '/shipments/new': typeof AuthenticatedShipmentsNewRoute
   '/inventory': typeof AuthenticatedInventoryIndexRoute
   '/purchase-orders': typeof AuthenticatedPurchaseOrdersIndexRoute
   '/quotations': typeof AuthenticatedQuotationsIndexRoute
@@ -237,16 +241,16 @@ export interface FileRoutesById {
   '/_authenticated/ai': typeof AuthenticatedAiRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/documents': typeof AuthenticatedDocumentsRoute
-  '/_authenticated/inventory': typeof AuthenticatedInventoryRouteWithChildren
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
-  '/_authenticated/shipments': typeof AuthenticatedShipmentsRouteWithChildren
   '/_authenticated/purchase-orders/$id': typeof AuthenticatedPurchaseOrdersIdRoute
   '/_authenticated/purchase-orders/new': typeof AuthenticatedPurchaseOrdersNewRoute
   '/_authenticated/quotations/$id': typeof AuthenticatedQuotationsIdRoute
   '/_authenticated/quotations/new': typeof AuthenticatedQuotationsNewRoute
   '/_authenticated/rfqs/$id': typeof AuthenticatedRfqsIdRouteWithChildren
   '/_authenticated/rfqs/new': typeof AuthenticatedRfqsNewRoute
+  '/_authenticated/shipments/$id': typeof AuthenticatedShipmentsIdRoute
+  '/_authenticated/shipments/new': typeof AuthenticatedShipmentsNewRoute
   '/_authenticated/inventory/': typeof AuthenticatedInventoryIndexRoute
   '/_authenticated/purchase-orders/': typeof AuthenticatedPurchaseOrdersIndexRoute
   '/_authenticated/quotations/': typeof AuthenticatedQuotationsIndexRoute
@@ -266,16 +270,16 @@ export interface FileRouteTypes {
     | '/ai'
     | '/dashboard'
     | '/documents'
-    | '/inventory'
     | '/reports'
     | '/settings'
-    | '/shipments'
     | '/purchase-orders/$id'
     | '/purchase-orders/new'
     | '/quotations/$id'
     | '/quotations/new'
     | '/rfqs/$id'
     | '/rfqs/new'
+    | '/shipments/$id'
+    | '/shipments/new'
     | '/inventory/'
     | '/purchase-orders/'
     | '/quotations/'
@@ -300,6 +304,8 @@ export interface FileRouteTypes {
     | '/quotations/$id'
     | '/quotations/new'
     | '/rfqs/new'
+    | '/shipments/$id'
+    | '/shipments/new'
     | '/inventory'
     | '/purchase-orders'
     | '/quotations'
@@ -318,16 +324,16 @@ export interface FileRouteTypes {
     | '/_authenticated/ai'
     | '/_authenticated/dashboard'
     | '/_authenticated/documents'
-    | '/_authenticated/inventory'
     | '/_authenticated/reports'
     | '/_authenticated/settings'
-    | '/_authenticated/shipments'
     | '/_authenticated/purchase-orders/$id'
     | '/_authenticated/purchase-orders/new'
     | '/_authenticated/quotations/$id'
     | '/_authenticated/quotations/new'
     | '/_authenticated/rfqs/$id'
     | '/_authenticated/rfqs/new'
+    | '/_authenticated/shipments/$id'
+    | '/_authenticated/shipments/new'
     | '/_authenticated/inventory/'
     | '/_authenticated/purchase-orders/'
     | '/_authenticated/quotations/'
@@ -404,13 +410,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDocumentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/inventory': {
-      id: '/_authenticated/inventory'
-      path: '/inventory'
-      fullPath: '/inventory'
-      preLoaderRoute: typeof AuthenticatedInventoryRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/reports': {
       id: '/_authenticated/reports'
       path: '/reports'
@@ -425,19 +424,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/shipments': {
-      id: '/_authenticated/shipments'
-      path: '/shipments'
-      fullPath: '/shipments'
-      preLoaderRoute: typeof AuthenticatedShipmentsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/inventory/': {
       id: '/_authenticated/inventory/'
-      path: '/'
+      path: '/inventory'
       fullPath: '/inventory/'
       preLoaderRoute: typeof AuthenticatedInventoryIndexRouteImport
-      parentRoute: typeof AuthenticatedInventoryRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/purchase-orders/': {
       id: '/_authenticated/purchase-orders/'
@@ -504,10 +496,24 @@ declare module '@tanstack/react-router' {
     }
     '/_authenticated/shipments/': {
       id: '/_authenticated/shipments/'
-      path: '/'
+      path: '/shipments'
       fullPath: '/shipments/'
       preLoaderRoute: typeof AuthenticatedShipmentsIndexRouteImport
-      parentRoute: typeof AuthenticatedShipmentsRoute
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/shipments/$id': {
+      id: '/_authenticated/shipments/$id'
+      path: '/shipments/$id'
+      fullPath: '/shipments/$id'
+      preLoaderRoute: typeof AuthenticatedShipmentsIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/shipments/new': {
+      id: '/_authenticated/shipments/new'
+      path: '/shipments/new'
+      fullPath: '/shipments/new'
+      preLoaderRoute: typeof AuthenticatedShipmentsNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/suppliers/': {
       id: '/_authenticated/suppliers/'
@@ -533,34 +539,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AuthenticatedInventoryRouteChildren {
-  AuthenticatedInventoryIndexRoute: typeof AuthenticatedInventoryIndexRoute
-}
-
-const AuthenticatedInventoryRouteChildren: AuthenticatedInventoryRouteChildren =
-  {
-    AuthenticatedInventoryIndexRoute: AuthenticatedInventoryIndexRoute,
-  }
-
-const AuthenticatedInventoryRouteWithChildren =
-  AuthenticatedInventoryRoute._addFileChildren(
-    AuthenticatedInventoryRouteChildren,
-  )
-
-interface AuthenticatedShipmentsRouteChildren {
-  AuthenticatedShipmentsIndexRoute: typeof AuthenticatedShipmentsIndexRoute
-}
-
-const AuthenticatedShipmentsRouteChildren: AuthenticatedShipmentsRouteChildren =
-  {
-    AuthenticatedShipmentsIndexRoute: AuthenticatedShipmentsIndexRoute,
-  }
-
-const AuthenticatedShipmentsRouteWithChildren =
-  AuthenticatedShipmentsRoute._addFileChildren(
-    AuthenticatedShipmentsRouteChildren,
-  )
-
 interface AuthenticatedRfqsIdRouteChildren {
   AuthenticatedRfqsIdEditRoute: typeof AuthenticatedRfqsIdEditRoute
   AuthenticatedRfqsIdIndexRoute: typeof AuthenticatedRfqsIdIndexRoute
@@ -578,19 +556,21 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiRoute: typeof AuthenticatedAiRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDocumentsRoute: typeof AuthenticatedDocumentsRoute
-  AuthenticatedInventoryRoute: typeof AuthenticatedInventoryRouteWithChildren
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
-  AuthenticatedShipmentsRoute: typeof AuthenticatedShipmentsRouteWithChildren
   AuthenticatedPurchaseOrdersIdRoute: typeof AuthenticatedPurchaseOrdersIdRoute
   AuthenticatedPurchaseOrdersNewRoute: typeof AuthenticatedPurchaseOrdersNewRoute
   AuthenticatedQuotationsIdRoute: typeof AuthenticatedQuotationsIdRoute
   AuthenticatedQuotationsNewRoute: typeof AuthenticatedQuotationsNewRoute
   AuthenticatedRfqsIdRoute: typeof AuthenticatedRfqsIdRouteWithChildren
   AuthenticatedRfqsNewRoute: typeof AuthenticatedRfqsNewRoute
+  AuthenticatedShipmentsIdRoute: typeof AuthenticatedShipmentsIdRoute
+  AuthenticatedShipmentsNewRoute: typeof AuthenticatedShipmentsNewRoute
+  AuthenticatedInventoryIndexRoute: typeof AuthenticatedInventoryIndexRoute
   AuthenticatedPurchaseOrdersIndexRoute: typeof AuthenticatedPurchaseOrdersIndexRoute
   AuthenticatedQuotationsIndexRoute: typeof AuthenticatedQuotationsIndexRoute
   AuthenticatedRfqsIndexRoute: typeof AuthenticatedRfqsIndexRoute
+  AuthenticatedShipmentsIndexRoute: typeof AuthenticatedShipmentsIndexRoute
   AuthenticatedSuppliersIndexRoute: typeof AuthenticatedSuppliersIndexRoute
 }
 
@@ -598,19 +578,21 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiRoute: AuthenticatedAiRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDocumentsRoute: AuthenticatedDocumentsRoute,
-  AuthenticatedInventoryRoute: AuthenticatedInventoryRouteWithChildren,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
-  AuthenticatedShipmentsRoute: AuthenticatedShipmentsRouteWithChildren,
   AuthenticatedPurchaseOrdersIdRoute: AuthenticatedPurchaseOrdersIdRoute,
   AuthenticatedPurchaseOrdersNewRoute: AuthenticatedPurchaseOrdersNewRoute,
   AuthenticatedQuotationsIdRoute: AuthenticatedQuotationsIdRoute,
   AuthenticatedQuotationsNewRoute: AuthenticatedQuotationsNewRoute,
   AuthenticatedRfqsIdRoute: AuthenticatedRfqsIdRouteWithChildren,
   AuthenticatedRfqsNewRoute: AuthenticatedRfqsNewRoute,
+  AuthenticatedShipmentsIdRoute: AuthenticatedShipmentsIdRoute,
+  AuthenticatedShipmentsNewRoute: AuthenticatedShipmentsNewRoute,
+  AuthenticatedInventoryIndexRoute: AuthenticatedInventoryIndexRoute,
   AuthenticatedPurchaseOrdersIndexRoute: AuthenticatedPurchaseOrdersIndexRoute,
   AuthenticatedQuotationsIndexRoute: AuthenticatedQuotationsIndexRoute,
   AuthenticatedRfqsIndexRoute: AuthenticatedRfqsIndexRoute,
+  AuthenticatedShipmentsIndexRoute: AuthenticatedShipmentsIndexRoute,
   AuthenticatedSuppliersIndexRoute: AuthenticatedSuppliersIndexRoute,
 }
 
