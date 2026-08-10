@@ -2,6 +2,7 @@ import { ApiError } from "@/lib/api-client";
 import type {
   ActivityEntry,
   DashboardSummary,
+  InventoryItem,
   Paginated,
   PoStatus,
   PurchaseOrder,
@@ -13,16 +14,21 @@ import type {
   RfqLineItem,
   RfqResponse,
   RfqStatus,
+  Shipment,
+  ShipmentMilestone,
+  ShipmentStatus,
   Supplier,
   User,
 } from "@/types";
 import {
   activity,
+  inventory as seedInventory,
   mockUsers,
   orderStatusBreakdown,
   purchaseOrders as seedPurchaseOrders,
   quotations as seedQuotations,
   rfqs as seedRfqs,
+  shipments as seedShipments,
   spendByMonth,
   suppliers as seedSuppliers,
 } from "./data";
@@ -33,6 +39,8 @@ let supplierStore: Supplier[] = seedSuppliers.map((s) => ({ ...s }));
 let rfqStore: Rfq[] = seedRfqs.map((r) => ({ ...r }));
 let quotationStore: Quotation[] = seedQuotations.map((q) => ({ ...q }));
 let purchaseOrderStore: PurchaseOrder[] = seedPurchaseOrders.map((po) => ({ ...po }));
+let shipmentStore: Shipment[] = seedShipments.map((s) => ({ ...s }));
+let inventoryStore: InventoryItem[] = seedInventory.map((i) => ({ ...i }));
 let activityLog: typeof activity = [...activity];
 
 export interface SupplierQuery {
@@ -95,11 +103,22 @@ export const mockApi = {
 
   async getDashboardSummary(): Promise<DashboardSummary> {
     await latency();
+    const shipmentsInTransit = shipmentStore.filter(
+      (s) =>
+        s.status === "booked" ||
+        s.status === "picked_up" ||
+        s.status === "in_transit" ||
+        s.status === "customs" ||
+        s.status === "out_for_delivery",
+    ).length;
+    const openOrders = purchaseOrderStore.filter(
+      (po) => po.status === "confirmed" || po.status === "in_production" || po.status === "shipped",
+    ).length;
     return {
       activeSuppliers: supplierStore.filter((s) => s.status === "active").length,
       pendingRfqs: rfqStore.filter((r) => r.status === "sent" || r.status === "viewed").length,
-      openOrders: 27,
-      shipmentsInTransit: 9,
+      openOrders,
+      shipmentsInTransit,
       spendByMonth,
       rfqFunnel: (["draft", "sent", "viewed", "responded", "closed"] as RfqStatus[]).map((stage) => ({
         stage: stage.charAt(0).toUpperCase() + stage.slice(1),
@@ -435,4 +454,173 @@ export const mockApi = {
     purchaseOrderStore = purchaseOrderStore.filter((p) => p.id !== id);
     if (po) pushActivity("order", `${po.reference} deleted`, "Amelia Hart");
   },
+
+  async listShipments(query: { search?: string; status?: ShipmentStatus | "all"; purchaseOrderId?: string } = {}): Promise<Shipment[]> {
+    await latency();
+    const term = (query.search ?? "").trim().toLowerCase();
+    return shipmentStore.filter((s) => {
+      if (term && ![s.reference, s.carrier, s.trackingNumber, s.purchaseOrderReference, s.supplierName].some((v) => v.toLowerCase().includes(term)))
+        return false;
+      if (query.status && query.status !== "all" && s.status !== query.status) return false;
+      if (query.purchaseOrderId && s.purchaseOrderId !== query.purchaseOrderId) return false;
+      return true;
+    });
+  },
+
+  async getShipment(id: string): Promise<Shipment> {
+    await latency(240);
+    const found = shipmentStore.find((s) => s.id === id);
+    if (!found) throw new ApiError("Shipment not found.", 404);
+    return found;
+  },
+
+  async createShipment(input: Omit<Shipment, "id" | "reference" | "createdAt" | "milestones">): Promise<Shipment> {
+    await latency(600);
+    const seq = 104 + shipmentStore.length;
+    const now = new Date().toISOString();
+    const shipment: Shipment = {
+      ...input,
+      id: `shp-${7000 + shipmentStore.length + 1}`,
+      reference: `SHP-2026-${String(seq).padStart(4, "0")}`,
+      milestones: [{ status: "booked", timestamp: now, location: input.origin, note: "Shipment booked" }],
+      createdAt: now.slice(0, 10),
+    };
+    shipmentStore = [shipment, ...shipmentStore];
+    pushActivity("shipment", `${shipment.reference} booked for ${shipment.purchaseOrderReference}`, "Amelia Hart");
+    return shipment;
+  },
+
+  async updateShipmentStatus(
+    id: string,
+    status: ShipmentStatus,
+    milestone: Omit<ShipmentMilestone, "status" | "timestamp">,
+  ): Promise<Shipment> {
+    await latency(400);
+    const index = shipmentStore.findIndex((s) => s.id === id);
+    if (index === -1) throw new ApiError("Shipment not found.", 404);
+    const current = shipmentStore[index]!;
+    const next: Shipment = {
+      ...current,
+      status,
+      milestones: [...current.milestones, { status, timestamp: new Date().toISOString(), ...milestone }],
+    };
+    shipmentStore[index] = next;
+    pushActivity("shipment", `${next.reference} marked as ${status.replace(/_/g, " ")} at ${milestone.location}`, "Amelia Hart");
+    return next;
+  },
+
+  async deleteShipment(id: string): Promise<void> {
+    await latency(400);
+    const shipment = shipmentStore.find((s) => s.id === id);
+    shipmentStore = shipmentStore.filter((s) => s.id !== id);
+    if (shipment) pushActivity("shipment", `${shipment.reference} deleted`, "Amelia Hart");
+  },
+
+  async listInventory(query: { search?: string; status?: InventoryItem["status"] | "all"; category?: string; supplierId?: string } = {}): Promise<InventoryItem[]> {
+    await latency();
+    const term = (query.search ?? "").trim().toLowerCase();
+    return inventoryStore.filter((item) => {
+      if (term && ![item.sku, item.name, item.category, item.location].some((v) => v.toLowerCase().includes(term))) return false;
+      if (query.status && query.status !== "all" && item.status !== query.status) return false;
+      if (query.category && query.category !== "all" && item.category !== query.category) return false;
+      if (query.supplierId && item.supplierId !== query.supplierId) return false;
+      return true;
+    });
+  },
+
+  async getInventoryItem(id: string): Promise<InventoryItem> {
+    await latency(240);
+    const found = inventoryStore.find((i) => i.id === id);
+    if (!found) throw new ApiError("Inventory item not found.", 404);
+    return found;
+  },
+
+  async adjustInventory(id: string, delta: number, note: string, reference?: string): Promise<InventoryItem> {
+    await latency(400);
+    const index = inventoryStore.findIndex((i) => i.id === id);
+    if (index === -1) throw new ApiError("Inventory item not found.", 404);
+    const current = inventoryStore[index]!;
+    const nextQuantity = Math.max(0, current.quantity + delta);
+    const nextAvailable = Math.max(0, nextQuantity - current.reserved);
+    let status: InventoryItem["status"] = current.status;
+    if (nextQuantity === 0) status = "out_of_stock";
+    else if (nextQuantity <= current.reorderPoint) status = "low_stock";
+    else status = "in_stock";
+    const next: InventoryItem = {
+      ...current,
+      quantity: nextQuantity,
+      available: nextAvailable,
+      status,
+      history: [
+        ...current.history,
+        {
+          type: delta >= 0 ? "receipt" : "write_off",
+          quantity: delta,
+          timestamp: new Date().toISOString(),
+          note,
+          reference,
+        },
+      ],
+      updatedAt: new Date().toISOString(),
+    };
+    inventoryStore[index] = next;
+    pushActivity("order", `${current.sku} adjusted by ${delta} (${next.status.replace("_", " ")})`, "Amelia Hart");
+    return next;
+  },
+
+  async receiptFromPurchaseOrder(purchaseOrderId: string): Promise<InventoryItem[]> {
+    await latency(600);
+    const po = purchaseOrderStore.find((p) => p.id === purchaseOrderId);
+    if (!po) throw new ApiError("Purchase order not found.", 404);
+    const updated: InventoryItem[] = [];
+    for (const poItem of po.items) {
+      const existingIndex = inventoryStore.findIndex((i) => i.name.toLowerCase() === poItem.description.toLowerCase());
+      if (existingIndex !== -1) {
+        const existing = inventoryStore[existingIndex]!;
+        const nextQuantity = existing.quantity + poItem.quantity;
+        const nextAvailable = nextQuantity - existing.reserved;
+        let status: InventoryItem["status"] = "in_stock";
+        if (nextQuantity === 0) status = "out_of_stock";
+        else if (nextQuantity <= existing.reorderPoint) status = "low_stock";
+        const next: InventoryItem = {
+          ...existing,
+          quantity: nextQuantity,
+          available: nextAvailable,
+          status,
+          history: [
+            ...existing.history,
+            { type: "receipt", quantity: poItem.quantity, timestamp: new Date().toISOString(), note: `Receipt from ${po.reference}`, reference: po.reference },
+          ],
+          updatedAt: new Date().toISOString(),
+        };
+        inventoryStore[existingIndex] = next;
+        updated.push(next);
+      } else {
+        const newItem: InventoryItem = {
+          id: `inv-${8000 + inventoryStore.length + 1}`,
+          sku: `NEW-${poItem.id.toUpperCase().slice(0, 8)}`,
+          name: poItem.description,
+          category: "Uncategorised",
+          quantity: poItem.quantity,
+          reserved: 0,
+          available: poItem.quantity,
+          reorderPoint: 0,
+          reorderQuantity: poItem.quantity,
+          unit: poItem.unit,
+          unitCost: poItem.unitPrice,
+          location: "Receiving",
+          status: "in_stock",
+          supplierId: po.supplierId,
+          supplierName: po.supplierName,
+          history: [{ type: "receipt", quantity: poItem.quantity, timestamp: new Date().toISOString(), note: `Receipt from ${po.reference}`, reference: po.reference }],
+          updatedAt: new Date().toISOString(),
+        };
+        inventoryStore = [newItem, ...inventoryStore];
+        updated.push(newItem);
+      }
+    }
+    pushActivity("order", `Inventory received from ${po.reference}`, "Amelia Hart");
+    return updated;
+  },
 };
+

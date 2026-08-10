@@ -74,7 +74,7 @@ function RfqsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Tabs
           value={status}
-          onValueChange={(value) => navigate({ search: { ...Route.useSearch(), status: value } })}
+          onValueChange={(value) => navigate({ search: { ...Route.useSearch(), status: value as "all" | RfqStatus } })}
         >
           <TabsList>
             {(Object.keys(STATUS_LABELS) as ("all" | RfqStatus)[]).map((key) => (

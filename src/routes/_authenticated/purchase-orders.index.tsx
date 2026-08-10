@@ -46,7 +46,9 @@ function PurchaseOrdersPage() {
         description="PO lifecycle and approval tracking."
         actions={
           <Button asChild size="sm">
-            <Link to="/purchase-orders/new">Create PO</Link>
+            <Link to="/purchase-orders/new" search={{ quotationId: "" }}>
+              Create PO
+            </Link>
           </Button>
         }
       />
