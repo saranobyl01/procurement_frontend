@@ -39,6 +39,8 @@ let supplierStore: Supplier[] = seedSuppliers.map((s) => ({ ...s }));
 let rfqStore: Rfq[] = seedRfqs.map((r) => ({ ...r }));
 let quotationStore: Quotation[] = seedQuotations.map((q) => ({ ...q }));
 let purchaseOrderStore: PurchaseOrder[] = seedPurchaseOrders.map((po) => ({ ...po }));
+let shipmentStore: Shipment[] = seedShipments.map((s) => ({ ...s }));
+let inventoryStore: InventoryItem[] = seedInventory.map((i) => ({ ...i }));
 let activityLog: typeof activity = [...activity];
 
 export interface SupplierQuery {
