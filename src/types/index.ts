@@ -157,6 +157,82 @@ export interface PurchaseOrder {
   createdAt: string;
 }
 
+export type ShipmentStatus =
+  | "booked"
+  | "picked_up"
+  | "in_transit"
+  | "customs"
+  | "out_for_delivery"
+  | "delivered"
+  | "exception";
+
+export const SHIPMENT_STATUSES: ShipmentStatus[] = [
+  "booked",
+  "picked_up",
+  "in_transit",
+  "customs",
+  "out_for_delivery",
+  "delivered",
+  "exception",
+];
+
+export interface ShipmentMilestone {
+  status: ShipmentStatus;
+  timestamp: string;
+  location: string;
+  note: string;
+}
+
+export interface Shipment {
+  id: string;
+  reference: string;
+  purchaseOrderId: string;
+  purchaseOrderReference: string;
+  supplierId: string;
+  supplierName: string;
+  carrier: string;
+  trackingNumber: string;
+  origin: string;
+  destination: string;
+  status: ShipmentStatus;
+  scheduledPickup: string;
+  estimatedDelivery: string;
+  items: { description: string; quantity: number; unit: string }[];
+  milestones: ShipmentMilestone[];
+  createdAt: string;
+}
+
+export type InventoryStatus = "in_stock" | "low_stock" | "out_of_stock" | "discontinued";
+
+export interface InventoryHistoryEntry {
+  type: "receipt" | "adjustment" | "write_off" | "initial";
+  quantity: number;
+  timestamp: string;
+  note: string;
+  reference?: string;
+}
+
+export interface InventoryItem {
+  id: string;
+  sku: string;
+  name: string;
+  category: string;
+  quantity: number;
+  reserved: number;
+  available: number;
+  reorderPoint: number;
+  reorderQuantity: number;
+  unit: string;
+  unitCost: number;
+  location: string;
+  status: InventoryStatus;
+  supplierId?: string;
+  supplierName?: string;
+  history: InventoryHistoryEntry[];
+  updatedAt: string;
+}
+
+
 export interface DashboardSummary {
   activeSuppliers: number;
   pendingRfqs: number;
