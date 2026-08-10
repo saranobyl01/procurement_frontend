@@ -209,7 +209,7 @@ export interface InventoryHistoryEntry {
   quantity: number;
   timestamp: string;
   note: string;
-  reference?: string;
+  reference?: string | undefined;
 }
 
 export interface InventoryItem {
