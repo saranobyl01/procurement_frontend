@@ -103,11 +103,23 @@ export const mockApi = {
 
   async getDashboardSummary(): Promise<DashboardSummary> {
     await latency();
+    const shipmentsInTransit = shipmentStore.filter(
+      (s) =>
+        s.status === "booked" ||
+        s.status === "picked_up" ||
+        s.status === "at_port" ||
+        s.status === "in_transit" ||
+        s.status === "customs" ||
+        s.status === "out_for_delivery",
+    ).length;
+    const openOrders = purchaseOrderStore.filter(
+      (po) => po.status === "confirmed" || po.status === "in_production" || po.status === "shipped",
+    ).length;
     return {
       activeSuppliers: supplierStore.filter((s) => s.status === "active").length,
       pendingRfqs: rfqStore.filter((r) => r.status === "sent" || r.status === "viewed").length,
-      openOrders: 27,
-      shipmentsInTransit: 9,
+      openOrders,
+      shipmentsInTransit,
       spendByMonth,
       rfqFunnel: (["draft", "sent", "viewed", "responded", "closed"] as RfqStatus[]).map((stage) => ({
         stage: stage.charAt(0).toUpperCase() + stage.slice(1),
