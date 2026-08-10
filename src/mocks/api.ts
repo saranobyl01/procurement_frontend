@@ -479,7 +479,11 @@ export const mockApi = {
     return shipment;
   },
 
-  async updateShipmentStatus(id: string, status: ShipmentStatus, milestone: Omit<ShipmentMilestone, "status">): Promise<Shipment> {
+  async updateShipmentStatus(
+    id: string,
+    status: ShipmentStatus,
+    milestone: Omit<ShipmentMilestone, "status" | "timestamp">,
+  ): Promise<Shipment> {
     await latency(400);
     const index = shipmentStore.findIndex((s) => s.id === id);
     if (index === -1) throw new ApiError("Shipment not found.", 404);
