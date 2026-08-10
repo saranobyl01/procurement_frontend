@@ -2,6 +2,7 @@ import { ApiError } from "@/lib/api-client";
 import type {
   ActivityEntry,
   DashboardSummary,
+  InventoryItem,
   Paginated,
   PoStatus,
   PurchaseOrder,
@@ -13,16 +14,21 @@ import type {
   RfqLineItem,
   RfqResponse,
   RfqStatus,
+  Shipment,
+  ShipmentMilestone,
+  ShipmentStatus,
   Supplier,
   User,
 } from "@/types";
 import {
   activity,
+  inventory as seedInventory,
   mockUsers,
   orderStatusBreakdown,
   purchaseOrders as seedPurchaseOrders,
   quotations as seedQuotations,
   rfqs as seedRfqs,
+  shipments as seedShipments,
   spendByMonth,
   suppliers as seedSuppliers,
 } from "./data";
