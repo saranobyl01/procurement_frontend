@@ -204,6 +204,8 @@ export interface Shipment {
 
 export type InventoryStatus = "in_stock" | "low_stock" | "out_of_stock" | "discontinued";
 
+export const INVENTORY_STATUSES: InventoryStatus[] = ["in_stock", "low_stock", "out_of_stock", "discontinued"];
+
 export interface InventoryHistoryEntry {
   type: "receipt" | "adjustment" | "write_off" | "initial";
   quantity: number;
