@@ -180,7 +180,7 @@ export interface ShipmentMilestone {
   status: ShipmentStatus;
   timestamp: string;
   location: string;
-  note: string;
+  note?: string | undefined;
 }
 
 export interface Shipment {
