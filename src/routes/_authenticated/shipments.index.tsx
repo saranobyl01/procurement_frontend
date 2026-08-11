@@ -51,7 +51,7 @@ function ShipmentsPage() {
         description="Inbound shipment visibility and milestone updates."
         actions={
           <Button asChild>
-            <Link to="/shipments/new">
+            <Link to="/shipments/new" search={{ purchaseOrderId: "" }}>
               <Plus className="mr-1.5 h-4 w-4" />
               New shipment
             </Link>
