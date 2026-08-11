@@ -631,5 +631,164 @@ export const mockApi = {
     pushActivity("order", `Inventory received from ${po.reference}`, "Amelia Hart");
     return updated;
   },
+
+  async getSpendAnalysis(): Promise<SpendAnalysis> {
+    await latency();
+    const totalSpend = spendByMonth.reduce((sum, m) => sum + m.spend, 0) * 1000;
+    const avgMonthlySpend = spendByMonth.length ? totalSpend / spendByMonth.length : 0;
+
+    const largestPo = purchaseOrderStore.length
+      ? [...purchaseOrderStore]
+          .filter((po) => po.status !== "cancelled")
+          .sort((a, b) => b.totalPrice - a.totalPrice)[0]
+      : null;
+
+    const bySupplierMap = new Map<string, SpendBySupplierPoint>();
+    for (const po of purchaseOrderStore) {
+      if (po.status === "cancelled") continue;
+      const existing = bySupplierMap.get(po.supplierId) ?? {
+        supplierId: po.supplierId,
+        supplierName: po.supplierName,
+        spend: 0,
+      };
+      existing.spend += po.totalPrice;
+      bySupplierMap.set(po.supplierId, existing);
+    }
+    const bySupplier = [...bySupplierMap.values()].sort((a, b) => b.spend - a.spend).slice(0, 10);
+
+    const byCategoryMap = new Map<string, SpendByCategoryPoint>();
+    for (const po of purchaseOrderStore) {
+      if (po.status === "cancelled") continue;
+      const supplier = supplierStore.find((s) => s.id === po.supplierId);
+      const category = supplier?.category ?? "Uncategorised";
+      const existing = byCategoryMap.get(category) ?? { category, spend: 0 };
+      existing.spend += po.totalPrice;
+      byCategoryMap.set(category, existing);
+    }
+    const byCategory = [...byCategoryMap.values()].sort((a, b) => b.spend - a.spend);
+
+    return {
+      totalSpend,
+      avgMonthlySpend,
+      largestPo: largestPo
+        ? { reference: largestPo.reference, supplierName: largestPo.supplierName, total: largestPo.totalPrice, currency: largestPo.currency }
+        : null,
+      byMonth: spendByMonth.map((m) => ({ month: m.month, spend: m.spend })),
+      bySupplier,
+      byCategory,
+    };
+  },
+
+  async getSupplierScorecard(): Promise<SupplierScorecardRow[]> {
+    await latency();
+    const spendBySupplier = new Map<string, number>();
+    for (const po of purchaseOrderStore) {
+      if (po.status === "cancelled") continue;
+      spendBySupplier.set(po.supplierId, (spendBySupplier.get(po.supplierId) ?? 0) + po.totalPrice);
+    }
+    const responseCountBySupplier = new Map<string, number>();
+    for (const rfq of rfqStore) {
+      for (const response of rfq.responses) {
+        responseCountBySupplier.set(response.supplierId, (responseCountBySupplier.get(response.supplierId) ?? 0) + 1);
+      }
+    }
+    return supplierStore
+      .map((s) => ({
+        supplierId: s.id,
+        supplierName: s.name,
+        category: s.category,
+        rating: s.rating,
+        onTimeRate: s.onTimeRate,
+        openOrders: s.openOrders,
+        totalSpend: spendBySupplier.get(s.id) ?? 0,
+        responseCount: responseCountBySupplier.get(s.id) ?? 0,
+        status: s.status,
+      }))
+      .sort((a, b) => b.totalSpend - a.totalSpend);
+  },
+
+  async getSourcingAnalytics(): Promise<SourcingAnalytics> {
+    await latency();
+    const funnel = (["draft", "sent", "viewed", "responded", "closed"] as RfqStatus[]).map((stage) => ({
+      stage: stage.charAt(0).toUpperCase() + stage.slice(1),
+      count: rfqStore.filter((r) => r.status === stage).length,
+    }));
+
+    let totalInvited = 0;
+    let totalResponses = 0;
+    for (const rfq of rfqStore) {
+      totalInvited += rfq.supplierIds.length;
+      totalResponses += rfq.responses.length;
+    }
+    const responseRate = totalInvited ? (totalResponses / totalInvited) * 100 : 0;
+
+    let windowSum = 0;
+    let windowCount = 0;
+    for (const rfq of rfqStore) {
+      const created = new Date(rfq.createdAt).getTime();
+      const due = new Date(rfq.dueDate).getTime();
+      if (Number.isFinite(created) && Number.isFinite(due) && due >= created) {
+        windowSum += (due - created) / (1000 * 60 * 60 * 24);
+        windowCount += 1;
+      }
+    }
+    const avgSourcingWindowDays = windowCount ? windowSum / windowCount : 0;
+
+    const savings: RfqSavingsRow[] = [];
+    for (const rfq of rfqStore) {
+      const awarded = quotationStore.find((q) => q.rfqId === rfq.id && q.status === "awarded");
+      if (!awarded) continue;
+      const targetTotal = rfq.items.reduce((sum, item) => sum + item.quantity * item.targetPrice, 0);
+      const awardedTotal = awarded.totalPrice;
+      const savingsAmount = targetTotal - awardedTotal;
+      savings.push({
+        rfqId: rfq.id,
+        rfqReference: rfq.reference,
+        title: rfq.title,
+        targetTotal,
+        awardedTotal,
+        savings: savingsAmount,
+        savingsPct: targetTotal ? (savingsAmount / targetTotal) * 100 : 0,
+        currency: rfq.currency,
+      });
+    }
+    const totalSavings = savings.reduce((sum, row) => sum + row.savings, 0);
+
+    return { funnel, responseRate, avgSourcingWindowDays, totalSavings, savings };
+  },
+
+  async getInventoryValuation(): Promise<InventoryValuation> {
+    await latency();
+    const totalValue = inventoryStore.reduce((sum, item) => sum + item.quantity * item.unitCost, 0);
+
+    const categoryMap = new Map<string, InventoryValuationByCategory>();
+    for (const item of inventoryStore) {
+      const existing = categoryMap.get(item.category) ?? { category: item.category, value: 0 };
+      existing.value += item.quantity * item.unitCost;
+      categoryMap.set(item.category, existing);
+    }
+    const byCategory = [...categoryMap.values()].sort((a, b) => b.value - a.value);
+
+    const statusKeys = ["in_stock", "low_stock", "out_of_stock", "discontinued"] as const;
+    const statusCounts = statusKeys.map((status) => ({
+      status,
+      count: inventoryStore.filter((i) => i.status === status).length,
+    }));
+
+    const lowStock: LowStockAlert[] = inventoryStore
+      .filter((i) => i.status === "low_stock" || i.status === "out_of_stock")
+      .map((i) => ({
+        id: i.id,
+        sku: i.sku,
+        name: i.name,
+        quantity: i.quantity,
+        reorderPoint: i.reorderPoint,
+        reorderQuantity: i.reorderQuantity,
+        unit: i.unit,
+        status: i.status,
+      }));
+
+    return { totalValue, byCategory, statusCounts, lowStockCount: lowStock.length, lowStock };
+  },
 };
 
