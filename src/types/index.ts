@@ -252,3 +252,85 @@ export interface Paginated<T> {
   page: number;
   pageSize: number;
 }
+
+// ---- Reports ----
+
+export interface SpendByMonthPoint {
+  month: string;
+  spend: number;
+}
+
+export interface SpendBySupplierPoint {
+  supplierId: string;
+  supplierName: string;
+  spend: number;
+}
+
+export interface SpendByCategoryPoint {
+  category: string;
+  spend: number;
+}
+
+export interface SpendAnalysis {
+  totalSpend: number;
+  avgMonthlySpend: number;
+  largestPo: { reference: string; supplierName: string; total: number; currency: string } | null;
+  byMonth: SpendByMonthPoint[];
+  bySupplier: SpendBySupplierPoint[];
+  byCategory: SpendByCategoryPoint[];
+}
+
+export interface SupplierScorecardRow {
+  supplierId: string;
+  supplierName: string;
+  category: string;
+  rating: number;
+  onTimeRate: number;
+  openOrders: number;
+  totalSpend: number;
+  responseCount: number;
+  status: Supplier["status"];
+}
+
+export interface RfqSavingsRow {
+  rfqId: string;
+  rfqReference: string;
+  title: string;
+  targetTotal: number;
+  awardedTotal: number;
+  savings: number;
+  savingsPct: number;
+  currency: string;
+}
+
+export interface SourcingAnalytics {
+  funnel: { stage: string; count: number }[];
+  responseRate: number;
+  avgSourcingWindowDays: number;
+  totalSavings: number;
+  savings: RfqSavingsRow[];
+}
+
+export interface InventoryValuationByCategory {
+  category: string;
+  value: number;
+}
+
+export interface LowStockAlert {
+  id: string;
+  sku: string;
+  name: string;
+  quantity: number;
+  reorderPoint: number;
+  reorderQuantity: number;
+  unit: string;
+  status: InventoryItem["status"];
+}
+
+export interface InventoryValuation {
+  totalValue: number;
+  byCategory: InventoryValuationByCategory[];
+  statusCounts: { status: string; count: number }[];
+  lowStockCount: number;
+  lowStock: LowStockAlert[];
+}

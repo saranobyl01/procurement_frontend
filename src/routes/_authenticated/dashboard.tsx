@@ -52,6 +52,9 @@ function DashboardPage() {
         actions={
           <>
             <Button asChild variant="outline" size="sm">
+              <Link to="/reports">View reports</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
               <Link to="/suppliers">Add supplier</Link>
             </Button>
             <Button asChild size="sm">
