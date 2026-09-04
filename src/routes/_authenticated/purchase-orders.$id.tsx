@@ -123,7 +123,7 @@ function PurchaseOrderDetailPage() {
           <CardContent>
             <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full text-sm">
-                <thead className="border-b border-border bg-muted/40 text-left">
+                <thead className="border-b border-gold/20 bg-gradient-to-b from-muted/70 to-muted/40 text-left">
                   <tr className="text-xs tracking-[0.1em] text-muted-foreground uppercase">
                     <th className="px-4 py-3 font-medium">Description</th>
                     <th className="px-4 py-3 font-medium">Qty</th>

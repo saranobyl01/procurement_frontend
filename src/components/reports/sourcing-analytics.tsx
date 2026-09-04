@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Download } from "lucide-react";
+import { Download, Percent, PiggyBank, Timer } from "lucide-react";
 import { mockApi } from "@/mocks/api";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MetricCard } from "@/components/common/metric-card";
+import { EmptyState } from "@/components/common/empty-state";
 import { ErrorState } from "@/components/common/table-shell";
 import { exportToCsv } from "@/lib/csv";
 import { formatCurrency, formatNumber, formatPercent } from "@/lib/format";
@@ -30,14 +32,18 @@ export function SourcingAnalytics() {
     <div className="space-y-6">
       <section aria-label="Sourcing KPIs" className="grid gap-4 sm:grid-cols-3">
         {[
-          { label: "RFQ response rate", value: data ? formatPercent(data.responseRate) : null },
-          { label: "Avg sourcing window", value: data ? `${formatNumber(Math.round(data.avgSourcingWindowDays))} days` : null },
-          { label: "Total savings realised", value: data ? formatCurrency(data.totalSavings) : null },
+          { label: "RFQ response rate", value: data ? formatPercent(data.responseRate) : null, icon: Percent, accent: "inverse" as const },
+          { label: "Avg sourcing window", value: data ? `${formatNumber(Math.round(data.avgSourcingWindowDays))} days` : null, icon: Timer, accent: "gold" as const },
+          { label: "Total savings realised", value: data ? formatCurrency(data.totalSavings) : null, icon: PiggyBank, accent: "default" as const },
         ].map((kpi) => (
-          <article key={kpi.label} className="rounded-lg border border-border bg-card p-5 shadow-xs">
-            <p className="text-xs tracking-[0.1em] text-muted-foreground uppercase">{kpi.label}</p>
-            {isLoading ? <Skeleton className="mt-3 h-7 w-28" /> : <p className="font-display mt-3 text-xl font-semibold tabular-nums">{kpi.value}</p>}
-          </article>
+          <MetricCard
+            key={kpi.label}
+            label={kpi.label}
+            icon={kpi.icon}
+            accent={kpi.accent}
+            loading={isLoading}
+            value={kpi.value ?? undefined}
+          />
         ))}
       </section>
 
@@ -97,11 +103,15 @@ export function SourcingAnalytics() {
             ))}
           </div>
         ) : (data?.savings ?? []).length === 0 ? (
-          <p className="px-5 py-12 text-center text-sm text-muted-foreground">No awarded quotations to analyse yet.</p>
+          <EmptyState
+            icon={PiggyBank}
+            title="No awarded quotations yet"
+            description="Once quotations are awarded you'll see the savings realised against target prices here."
+          />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b border-border bg-muted/40 text-left">
+              <thead className="border-b border-gold/20 bg-gradient-to-b from-muted/70 to-muted/40 text-left">
                 <tr className="text-xs tracking-[0.1em] text-muted-foreground uppercase">
                   <th className="px-5 py-3 font-medium">RFQ</th>
                   <th className="px-5 py-3 font-medium">Title</th>

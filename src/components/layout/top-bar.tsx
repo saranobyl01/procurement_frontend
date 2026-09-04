@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Bell, ChevronDown, LogOut, Moon, Search, Sun, User as UserIcon } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -18,10 +18,39 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
 
 const NOTIFICATIONS = [
-  { id: "n1", title: "Quote received", body: "Perth Mining Supplies responded to RFQ-2026-0041", time: "12m ago" },
-  { id: "n2", title: "Shipment update", body: "SHP-2291 cleared customs at Hamburg", time: "2h ago" },
-  { id: "n3", title: "Order accepted", body: "PO-2026-0188 accepted by Kanto Precision", time: "Yesterday" },
+  {
+    id: "n1",
+    title: "Quote received",
+    body: "Perth Mining Supplies responded to RFQ-2026-0041",
+    time: "12m ago",
+  },
+  {
+    id: "n2",
+    title: "Shipment update",
+    body: "SHP-2291 cleared customs at Hamburg",
+    time: "2h ago",
+  },
+  {
+    id: "n3",
+    title: "Order accepted",
+    body: "PO-2026-0188 accepted by Kanto Precision",
+    time: "Yesterday",
+  },
 ];
+
+const PAGE_TITLES: Record<string, string> = {
+  "/dashboard": "Dashboard",
+  "/suppliers": "Suppliers",
+  "/rfqs": "RFQs",
+  "/quotations": "Quotations",
+  "/purchase-orders": "Purchase Orders",
+  "/shipments": "Shipments",
+  "/inventory": "Inventory",
+  "/documents": "Documents",
+  "/ai": "AI Assistant",
+  "/reports": "Reports",
+  "/settings": "Settings",
+};
 
 export function TopBar() {
   const user = useAuthStore((s) => s.user);
@@ -29,6 +58,12 @@ export function TopBar() {
   const { theme, toggleTheme } = useUiStore();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const pageTitle =
+    Object.entries(PAGE_TITLES).find(
+      ([url]) => pathname === url || pathname.startsWith(`${url}/`),
+    )?.[1] ?? "Workspace";
 
   async function handleSignOut() {
     await queryClient.cancelQueries();
@@ -39,8 +74,15 @@ export function TopBar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-background/95 px-3 backdrop-blur sm:px-5">
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-background/90 px-3 backdrop-blur-md sm:px-5">
       <SidebarTrigger className="shrink-0" aria-label="Toggle navigation" />
+      <div className="flex min-w-0 items-center gap-2 text-sm">
+        <span className="hidden truncate text-muted-foreground sm:inline">
+          {user?.company ?? "Heath & Keane"}
+        </span>
+        <span className="hidden text-muted-foreground/40 sm:inline">/</span>
+        <span className="truncate font-medium text-foreground">{pageTitle}</span>
+      </div>
       <div className="relative hidden min-w-0 flex-1 md:block">
         <Search
           className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -51,7 +93,7 @@ export function TopBar() {
           type="search"
           placeholder="Search suppliers, RFQs, orders…"
           aria-label="Global search"
-          className="h-9 max-w-md pl-9"
+          className="h-9 max-w-md bg-muted/40 pl-9"
         />
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-1">
@@ -62,10 +104,13 @@ export function TopBar() {
           <PopoverTrigger asChild>
             <Button variant="ghost" size="icon" aria-label="Notifications" className="relative">
               <Bell strokeWidth={1.5} />
-              <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
+              <span
+                className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-gold"
+                aria-hidden="true"
+              />
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-80 p-0">
+          <PopoverContent align="end" className="w-[calc(100vw-2rem)] max-w-80 p-0">
             <div className="border-b border-border px-4 py-3">
               <p className="text-sm font-medium">Notifications</p>
             </div>
@@ -87,8 +132,12 @@ export function TopBar() {
                 {user?.avatarInitials ?? "HK"}
               </span>
               <span className="hidden text-left leading-tight sm:block">
-                <span className="block max-w-[9rem] truncate text-xs font-medium">{user?.name}</span>
-                <span className="block text-[0.65rem] text-muted-foreground capitalize">{user?.role}</span>
+                <span className="block max-w-[9rem] truncate text-xs font-medium">
+                  {user?.name}
+                </span>
+                <span className="block text-[0.65rem] text-muted-foreground capitalize">
+                  {user?.role}
+                </span>
               </span>
               <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
             </Button>
@@ -102,7 +151,7 @@ export function TopBar() {
             <DropdownMenuItem asChild>
               <Link to="/settings">
                 <UserIcon strokeWidth={1.5} />
-                Profile &amp; settings
+                Profile & settings
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />

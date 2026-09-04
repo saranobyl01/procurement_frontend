@@ -75,13 +75,13 @@ function QuotationDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Button variant="outline" size="icon" asChild>
+      <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+        <Button variant="outline" size="icon" asChild className="shrink-0">
           <Link to="/quotations" search={{ status: "all", q: "" }}>
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <PageHeader title={quotation.reference} description={quotation.rfqReference} />
         </div>
         <div className="flex items-center gap-2">
@@ -149,7 +149,7 @@ function QuotationDetailPage() {
         <CardContent>
           <div className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full text-sm">
-              <thead className="border-b border-border bg-muted/40 text-left">
+              <thead className="border-b border-gold/20 bg-gradient-to-b from-muted/70 to-muted/40 text-left">
                 <tr className="text-xs tracking-[0.1em] text-muted-foreground uppercase">
                   <th className="px-4 py-3 font-medium">Description</th>
                   <th className="px-4 py-3 font-medium">Qty</th>

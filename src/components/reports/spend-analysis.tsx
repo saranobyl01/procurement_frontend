@@ -13,10 +13,11 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Download } from "lucide-react";
+import { Download, Receipt, TrendingUp, Wallet } from "lucide-react";
 import { mockApi } from "@/mocks/api";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MetricCard } from "@/components/common/metric-card";
 import { ErrorState } from "@/components/common/table-shell";
 import { exportToCsv } from "@/lib/csv";
 import { formatCurrency, formatNumber } from "@/lib/format";
@@ -45,21 +46,24 @@ export function SpendAnalysis() {
     <div className="space-y-6">
       <section aria-label="Spend KPIs" className="grid gap-4 sm:grid-cols-3">
         {[
-          { label: "Total committed spend", value: data ? formatCurrency(data.totalSpend) : null },
-          { label: "Avg monthly spend", value: data ? formatCurrency(data.avgMonthlySpend) : null },
+          { label: "Total committed spend", value: data ? formatCurrency(data.totalSpend) : null, icon: Wallet, accent: "inverse" as const, delta: "across all active POs" as const },
+          { label: "Avg monthly spend", value: data ? formatCurrency(data.avgMonthlySpend) : null, icon: TrendingUp, accent: "gold" as const },
           {
             label: "Largest single PO",
             value: data?.largestPo ? `${formatCurrency(data.largestPo.total, data.largestPo.currency)} · ${data.largestPo.reference}` : null,
+            icon: Receipt,
+            accent: "default" as const,
           },
         ].map((kpi) => (
-          <article key={kpi.label} className="rounded-lg border border-border bg-card p-5 shadow-xs">
-            <p className="text-xs tracking-[0.1em] text-muted-foreground uppercase">{kpi.label}</p>
-            {isLoading ? (
-              <Skeleton className="mt-3 h-7 w-32" />
-            ) : (
-              <p className="font-display mt-3 text-xl font-semibold tabular-nums">{kpi.value}</p>
-            )}
-          </article>
+          <MetricCard
+            key={kpi.label}
+            label={kpi.label}
+            icon={kpi.icon}
+            accent={kpi.accent}
+            loading={isLoading}
+            value={kpi.value ?? undefined}
+            delta={"delta" in kpi ? { text: kpi.delta!, tone: "neutral" } : undefined}
+          />
         ))}
       </section>
 
@@ -152,7 +156,7 @@ export function SpendAnalysis() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b border-border bg-muted/40 text-left">
+              <thead className="border-b border-gold/20 bg-gradient-to-b from-muted/70 to-muted/40 text-left">
                 <tr className="text-xs tracking-[0.1em] text-muted-foreground uppercase">
                   <th className="px-5 py-3 font-medium">Supplier</th>
                   <th className="px-5 py-3 text-right font-medium">Total spend</th>

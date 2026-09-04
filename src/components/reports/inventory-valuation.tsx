@@ -10,11 +10,13 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Download } from "lucide-react";
+import { Boxes, Download, Tags, TriangleAlert } from "lucide-react";
 import { mockApi } from "@/mocks/api";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/common/status-badge";
+import { MetricCard } from "@/components/common/metric-card";
+import { EmptyState } from "@/components/common/empty-state";
 import { ErrorState } from "@/components/common/table-shell";
 import { exportToCsv } from "@/lib/csv";
 import { formatCurrency } from "@/lib/format";
@@ -47,18 +49,28 @@ export function InventoryValuation() {
   return (
     <div className="space-y-6">
       <section aria-label="Inventory KPIs" className="grid gap-4 sm:grid-cols-3">
-        <article className="rounded-lg border border-border bg-card p-5 shadow-xs">
-          <p className="text-xs tracking-[0.1em] text-muted-foreground uppercase">Total stock value</p>
-          {isLoading ? <Skeleton className="mt-3 h-7 w-32" /> : <p className="font-display mt-3 text-xl font-semibold tabular-nums">{formatCurrency(data?.totalValue ?? 0)}</p>}
-        </article>
-        <article className="rounded-lg border border-border bg-card p-5 shadow-xs">
-          <p className="text-xs tracking-[0.1em] text-muted-foreground uppercase">Low / out of stock</p>
-          {isLoading ? <Skeleton className="mt-3 h-7 w-12" /> : <p className="font-display mt-3 text-xl font-semibold tabular-nums">{data?.lowStockCount ?? 0}</p>}
-        </article>
-        <article className="rounded-lg border border-border bg-card p-5 shadow-xs">
-          <p className="text-xs tracking-[0.1em] text-muted-foreground uppercase">Stock categories</p>
-          {isLoading ? <Skeleton className="mt-3 h-7 w-12" /> : <p className="font-display mt-3 text-xl font-semibold tabular-nums">{data?.byCategory.length ?? 0}</p>}
-        </article>
+        <MetricCard
+          label="Total stock value"
+          icon={Boxes}
+          accent="inverse"
+          loading={isLoading}
+          value={formatCurrency(data?.totalValue ?? 0)}
+          delta={{ text: "across all SKUs", tone: "neutral" }}
+        />
+        <MetricCard
+          label="Low / out of stock"
+          icon={TriangleAlert}
+          accent={data && data.lowStockCount > 0 ? "gold" : "default"}
+          loading={isLoading}
+          value={String(data?.lowStockCount ?? 0)}
+        />
+        <MetricCard
+          label="Stock categories"
+          icon={Tags}
+          accent="muted"
+          loading={isLoading}
+          value={String(data?.byCategory.length ?? 0)}
+        />
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -152,11 +164,15 @@ export function InventoryValuation() {
             ))}
           </div>
         ) : (data?.lowStock ?? []).length === 0 ? (
-          <p className="px-5 py-12 text-center text-sm text-muted-foreground">All inventory items are above their reorder points.</p>
+          <EmptyState
+            icon={Boxes}
+            title="All items above reorder point"
+            description="Nothing is currently flagged for reordering — inventory levels are healthy."
+          />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b border-border bg-muted/40 text-left">
+              <thead className="border-b border-gold/20 bg-gradient-to-b from-muted/70 to-muted/40 text-left">
                 <tr className="text-xs tracking-[0.1em] text-muted-foreground uppercase">
                   <th className="px-5 py-3 font-medium">SKU</th>
                   <th className="px-5 py-3 font-medium">Name</th>

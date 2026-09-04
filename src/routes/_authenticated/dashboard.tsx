@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import { ArrowUpRight, FileText, Package, Plus, Ship, Users } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
+import { MetricCard } from "@/components/common/metric-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/common/table-shell";
@@ -23,7 +24,10 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
       { title: "Dashboard — Heath & Keane Procurement" },
-      { name: "description", content: "Procurement KPIs, spend trends and recent activity across your supply base." },
+      {
+        name: "description",
+        content: "Procurement KPIs, spend trends and recent activity across your supply base.",
+      },
       { property: "og:title", content: "Dashboard — Heath & Keane Procurement" },
       {
         property: "og:description",
@@ -38,7 +42,12 @@ const KPI_META = [
   { key: "activeSuppliers", label: "Active suppliers", icon: Users, hint: "+3 this quarter" },
   { key: "pendingRfqs", label: "Pending RFQs", icon: FileText, hint: "2 due this week" },
   { key: "openOrders", label: "Open purchase orders", icon: Package, hint: "€1.42M committed" },
-  { key: "shipmentsInTransit", label: "Shipments in transit", icon: Ship, hint: "1 awaiting customs" },
+  {
+    key: "shipmentsInTransit",
+    label: "Shipments in transit",
+    icon: Ship,
+    hint: "1 awaiting customs",
+  },
 ] as const;
 
 function DashboardPage() {
@@ -69,27 +78,37 @@ function DashboardPage() {
 
       {query.isError ? (
         <div className="rounded-lg border border-border bg-card">
-          <ErrorState message="We couldn't load the dashboard." onRetry={() => void query.refetch()} />
+          <ErrorState
+            message="We couldn't load the dashboard."
+            onRetry={() => void query.refetch()}
+          />
         </div>
       ) : (
         <>
-          <section aria-label="Key metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {KPI_META.map((kpi) => (
-              <article key={kpi.key} className="rounded-lg border border-border bg-card p-5 shadow-xs">
-                <div className="flex items-start justify-between gap-3">
-                  <p className="text-xs tracking-[0.1em] text-muted-foreground uppercase">{kpi.label}</p>
-                  <kpi.icon className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-                </div>
-                {query.isLoading ? (
-                  <Skeleton className="mt-3 h-8 w-16" />
-                ) : (
-                  <p className="font-display mt-3 text-3xl font-semibold tabular-nums">
-                    {query.data?.[kpi.key as keyof DashboardSummary] as number}
-                  </p>
-                )}
-                <p className="mt-1 text-xs text-muted-foreground">{kpi.hint}</p>
-              </article>
-            ))}
+          <section
+            aria-label="Key metrics"
+            className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+          >
+            {KPI_META.map((kpi, i) => {
+              const accent =
+                i === 0 ? "inverse" : i === 1 ? "gold" : i === 2 ? "default" : "muted";
+              return (
+                <MetricCard
+                  key={kpi.key}
+                  label={kpi.label}
+                  icon={kpi.icon}
+                  accent={accent}
+                  loading={query.isLoading}
+                  value={
+                    query.data ? String(query.data[kpi.key as keyof DashboardSummary] as number) : undefined
+                  }
+                  delta={{
+                    text: kpi.hint,
+                    tone: i === 1 ? "up" : i === 2 ? "up" : "neutral",
+                  }}
+                />
+              );
+            })}
           </section>
 
           <section className="grid gap-4 lg:grid-cols-3">
@@ -103,8 +122,18 @@ function DashboardPage() {
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={query.data?.spendByMonth ?? []}>
                       <CartesianGrid stroke="var(--border)" vertical={false} />
-                      <XAxis dataKey="month" stroke="var(--muted-foreground)" fontSize={12} tickLine={false} />
-                      <YAxis stroke="var(--muted-foreground)" fontSize={12} tickLine={false} axisLine={false} />
+                      <XAxis
+                        dataKey="month"
+                        stroke="var(--muted-foreground)"
+                        fontSize={12}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        stroke="var(--muted-foreground)"
+                        fontSize={12}
+                        tickLine={false}
+                        axisLine={false}
+                      />
                       <Tooltip
                         contentStyle={{
                           background: "var(--popover)",
@@ -135,9 +164,18 @@ function DashboardPage() {
                   <Skeleton className="h-full w-full" />
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={query.data?.orderStatus ?? []} layout="vertical" margin={{ left: 12 }}>
+                    <BarChart
+                      data={query.data?.orderStatus ?? []}
+                      layout="vertical"
+                      margin={{ left: 12 }}
+                    >
                       <CartesianGrid stroke="var(--border)" horizontal={false} />
-                      <XAxis type="number" stroke="var(--muted-foreground)" fontSize={12} tickLine={false} />
+                      <XAxis
+                        type="number"
+                        stroke="var(--muted-foreground)"
+                        fontSize={12}
+                        tickLine={false}
+                      />
                       <YAxis
                         type="category"
                         dataKey="status"
@@ -157,7 +195,12 @@ function DashboardPage() {
                           color: "var(--popover-foreground)",
                         }}
                       />
-                      <Bar dataKey="count" fill="var(--chart-2)" radius={[0, 3, 3, 0]} barSize={14} />
+                      <Bar
+                        dataKey="count"
+                        fill="var(--chart-2)"
+                        radius={[0, 3, 3, 0]}
+                        barSize={14}
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 )}
@@ -186,7 +229,10 @@ function DashboardPage() {
                 <ul className="divide-y divide-border">
                   {query.data?.activity.map((entry) => (
                     <li key={entry.id} className="flex items-start gap-3 px-5 py-3.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />
+                      <span
+                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold"
+                        aria-hidden="true"
+                      />
                       <div className="min-w-0">
                         <p className="text-sm text-foreground">{entry.message}</p>
                         <p className="mt-0.5 text-xs text-muted-foreground">
@@ -219,7 +265,9 @@ function DashboardPage() {
                           style={{ width: `${Math.min(100, stage.count * 25)}%` }}
                         />
                       </div>
-                      <dd className="w-6 text-right text-xs font-medium tabular-nums">{stage.count}</dd>
+                      <dd className="w-6 text-right text-xs font-medium tabular-nums">
+                        {stage.count}
+                      </dd>
                     </div>
                   ))}
                 </dl>

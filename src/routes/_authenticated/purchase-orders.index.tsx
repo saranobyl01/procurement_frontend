@@ -54,7 +54,7 @@ function PurchaseOrdersPage() {
       />
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <Tabs
+        <Tabs className="min-w-0"
           value={search.status}
           onValueChange={(value) =>
             Route.useNavigate()({ search: { ...search, status: value as PoStatus | "all" } })
@@ -80,8 +80,8 @@ function PurchaseOrdersPage() {
       </div>
 
       <div className="overflow-x-auto rounded-lg border border-border bg-card shadow-xs">
-        <table className="w-full text-sm">
-          <thead className="border-b border-border bg-muted/40 text-left">
+        <table className="w-full min-w-[820px] text-sm">
+          <thead className="border-b border-gold/20 bg-gradient-to-b from-muted/70 to-muted/40 text-left">
             <tr className="text-xs tracking-[0.1em] text-muted-foreground uppercase">
               <th className="px-4 py-3 font-medium">Reference</th>
               <th className="px-4 py-3 font-medium">Supplier</th>

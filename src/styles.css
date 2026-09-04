@@ -12,10 +12,6 @@
  *
  * The :root and .dark blocks define the actual color values using oklch.
  * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
  */
 
 @theme inline {
@@ -164,10 +160,110 @@
     border-color: var(--color-border);
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Subtle warm paper texture on the app background */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(
+      color-mix(in oklch, var(--color-foreground) 2.5%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 22px 22px;
+    opacity: 0.5;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklch, var(--color-gold) 30%, transparent);
+    color: var(--color-foreground);
+  }
+
+  /* Refined, unobtrusive scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--color-foreground) 18%, transparent) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: color-mix(in oklch, var(--color-foreground) 18%, transparent);
+    border-radius: 9999px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@theme {
+  --animate-shimmer: shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@layer utilities {
+  /* Warm halo on the top edge of elevated surfaces — used to lift metric/hero cards. */
+  .surface-halo {
+    background-image: radial-gradient(
+      130% 70% at 50% 0%,
+      color-mix(in oklch, var(--color-gold) 9%, transparent),
+      transparent 62%
+    );
+  }
+
+  /* Intentional, asymmetric paired-line rule for emphasised sections. */
+  .rule-double::before {
+    content: "";
+    display: inline-block;
+    width: 2.25rem;
+    height: 1px;
+    margin-right: 0.625rem;
+    vertical-align: middle;
+    background: color-mix(in oklch, var(--color-gold) 80%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }
