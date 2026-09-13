@@ -1,6 +1,9 @@
 import { ApiError } from "@/lib/api-client";
 import type {
   ActivityEntry,
+  DocumentQuery,
+  DocumentRecord,
+  DocumentUploadInput,
   DashboardSummary,
   InventoryItem,
   InventoryValuation,
@@ -31,6 +34,7 @@ import type {
 } from "@/types";
 import {
   activity,
+  documents as seedDocuments,
   inventory as seedInventory,
   mockUsers,
   orderStatusBreakdown,
@@ -50,6 +54,7 @@ let quotationStore: Quotation[] = seedQuotations.map((q) => ({ ...q }));
 let purchaseOrderStore: PurchaseOrder[] = seedPurchaseOrders.map((po) => ({ ...po }));
 let shipmentStore: Shipment[] = seedShipments.map((s) => ({ ...s }));
 let inventoryStore: InventoryItem[] = seedInventory.map((i) => ({ ...i }));
+let documentStore: DocumentRecord[] = seedDocuments.map((d) => ({ ...d }));
 let activityLog: typeof activity = [...activity];
 
 export interface SupplierQuery {
@@ -790,5 +795,87 @@ export const mockApi = {
 
     return { totalValue, byCategory, statusCounts, lowStockCount: lowStock.length, lowStock };
   },
+
+  async listDocuments(query: DocumentQuery = {}): Promise<DocumentRecord[]> {
+    await latency();
+    const search = query.search?.trim().toLowerCase() ?? "";
+    return documentStore
+      .filter((doc) => {
+        if (query.supplierId && doc.supplierId !== query.supplierId) return false;
+        if (query.type && query.type !== "all" && doc.type !== query.type) return false;
+        if (query.linkType && query.linkType !== "all" && doc.linkType !== query.linkType) return false;
+        if (!search) return true;
+        return (
+          doc.name.toLowerCase().includes(search) ||
+          (doc.linkLabel ?? "").toLowerCase().includes(search) ||
+          doc.owner.toLowerCase().includes(search)
+        );
+      })
+      .sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime());
+  },
+
+  async listDocumentsFor(linkType: DocumentRecord["linkType"], linkId: string): Promise<DocumentRecord[]> {
+    await latency(200);
+    return documentStore
+      .filter((doc) => doc.linkType === linkType && doc.linkId === linkId)
+      .sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime());
+  },
+
+  async uploadDocument(input: DocumentUploadInput): Promise<DocumentRecord> {
+    await latency(420);
+    const now = new Date().toISOString();
+    const doc: DocumentRecord = {
+      id: `doc-${9000 + documentStore.length + 1}-${Date.now()}`,
+      name: input.name,
+      type: input.type,
+      linkType: input.linkType,
+      ...(input.linkId ? { linkId: input.linkId } : {}),
+      ...(input.linkLabel ? { linkLabel: input.linkLabel } : {}),
+      ...(input.supplierId ? { supplierId: input.supplierId } : {}),
+      owner: input.owner,
+      sizeKb: input.sizeKb,
+      uploadedAt: now,
+      ...(input.expiresAt ? { expiresAt: input.expiresAt } : {}),
+      ...(input.url ? { url: input.url } : {}),
+      versions: [{ version: 1, uploadedAt: now, uploadedBy: input.owner, note: "Initial upload" }],
+    };
+    documentStore = [doc, ...documentStore];
+    pushActivity("document", `${input.name} uploaded`, input.owner);
+    return doc;
+  },
+
+  async deleteDocument(id: string): Promise<void> {
+    await latency(240);
+    const doc = documentStore.find((d) => d.id === id);
+    if (!doc) throw new ApiError("Document not found", 404);
+    documentStore = documentStore.filter((d) => d.id !== id);
+    pushActivity("document", `${doc.name} deleted`, "Amelia Hart");
+  },
+
+  async getSupplierByEmail(email: string): Promise<Supplier | null> {
+    await latency(180);
+    const normalised = email.trim().toLowerCase();
+    return (
+      supplierStore.find((s) => s.contactEmail.toLowerCase() === normalised) ??
+      supplierStore[0] ??
+      null
+    );
+  },
+
+  async listSupplierRfqs(supplierId: string): Promise<Rfq[]> {
+    await latency();
+    return rfqStore.filter((r) => r.supplierIds.includes(supplierId) && r.status !== "draft");
+  },
+
+  async listSupplierQuotations(supplierId: string): Promise<Quotation[]> {
+    await latency();
+    return quotationStore.filter((q) => q.supplierId === supplierId);
+  },
+
+  async listSupplierPurchaseOrders(supplierId: string): Promise<PurchaseOrder[]> {
+    await latency();
+    return purchaseOrderStore.filter((po) => po.supplierId === supplierId);
+  },
+
 };
 
