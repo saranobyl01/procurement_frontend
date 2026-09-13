@@ -334,3 +334,60 @@ export interface InventoryValuation {
   lowStockCount: number;
   lowStock: LowStockAlert[];
 }
+// ---- Documents ----
+
+export type DocumentType = "contract" | "certificate" | "invoice" | "packing_list" | "quote" | "other";
+
+export const DOCUMENT_TYPES: DocumentType[] = [
+  "contract",
+  "certificate",
+  "invoice",
+  "packing_list",
+  "quote",
+  "other",
+];
+
+export type DocumentLinkType = "supplier" | "rfq" | "purchase_order" | "shipment" | "none";
+
+export interface DocumentVersion {
+  version: number;
+  uploadedAt: string;
+  uploadedBy: string;
+  note: string;
+}
+
+export interface DocumentRecord {
+  id: string;
+  name: string;
+  type: DocumentType;
+  linkType: DocumentLinkType;
+  linkId?: string;
+  linkLabel?: string;
+  supplierId?: string;
+  owner: string;
+  sizeKb: number;
+  uploadedAt: string;
+  expiresAt?: string;
+  url?: string;
+  versions: DocumentVersion[];
+}
+
+export interface DocumentQuery {
+  search?: string;
+  type?: DocumentType | "all";
+  linkType?: DocumentLinkType | "all";
+  supplierId?: string;
+}
+
+export interface DocumentUploadInput {
+  name: string;
+  type: DocumentType;
+  linkType: DocumentLinkType;
+  linkId?: string;
+  linkLabel?: string;
+  supplierId?: string;
+  sizeKb: number;
+  expiresAt?: string;
+  url?: string;
+  owner: string;
+}
