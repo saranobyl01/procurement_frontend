@@ -391,3 +391,95 @@ export interface DocumentUploadInput {
   url?: string;
   owner: string;
 }
+
+// ---- AI (simulated, generated from workspace data) ----
+
+export interface AiReference {
+  label: string;
+  sub?: string;
+  href: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  createdAt: string;
+  refs?: AiReference[];
+}
+
+export type EmailPurpose =
+  | "rfq_invitation"
+  | "quote_chaser"
+  | "negotiation"
+  | "order_confirmation"
+  | "delay_enquiry"
+  | "thank_you";
+
+export const EMAIL_PURPOSES: { value: EmailPurpose; label: string }[] = [
+  { value: "rfq_invitation", label: "RFQ invitation" },
+  { value: "quote_chaser", label: "Quote chaser" },
+  { value: "negotiation", label: "Price negotiation" },
+  { value: "order_confirmation", label: "Order confirmation" },
+  { value: "delay_enquiry", label: "Delay enquiry" },
+  { value: "thank_you", label: "Thank you" },
+];
+
+export type EmailTone = "formal" | "direct" | "warm";
+
+export interface EmailDraftInput {
+  supplierId: string;
+  purpose: EmailPurpose;
+  tone: EmailTone;
+  instructions?: string;
+  rfqId?: string;
+  purchaseOrderId?: string;
+  senderName?: string;
+}
+
+export interface EmailDraft {
+  subject: string;
+  body: string;
+  generatedAt: string;
+}
+
+export interface QuoteAnalysisRow {
+  supplierId: string;
+  supplierName: string;
+  unitPrice: number;
+  totalPrice: number;
+  leadTimeDays: number;
+  rating: number;
+  onTimeRate: number;
+  score: number;
+  note: string;
+}
+
+export interface QuoteAnalysis {
+  rfqId: string;
+  rfqReference: string;
+  currency: string;
+  ranked: QuoteAnalysisRow[];
+  recommendedSupplierId: string;
+  recommendation: string;
+  insights: string[];
+  nextStep: string;
+  targetTotal: number;
+  bestTotal: number;
+  priceSpreadPct: number;
+  generatedAt: string;
+}
+
+export interface ProcurementSummarySection {
+  title: string;
+  body: string;
+  href?: string;
+  linkLabel?: string;
+  tone?: "neutral" | "positive" | "warning";
+}
+
+export interface ProcurementSummary {
+  generatedAt: string;
+  headline: string;
+  sections: ProcurementSummarySection[];
+}
