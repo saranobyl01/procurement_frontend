@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/common/status-badge";
 import { RfqResponseComparison } from "@/components/rfqs/rfq-response-comparison";
+import { QuoteAnalysisPanel } from "@/components/ai/quote-analysis-panel";
 import { mockApi } from "@/mocks/api";
 import { rfqQueryOptions } from "./rfqs.$id";
 import {
@@ -184,6 +185,8 @@ function RfqDetailPage() {
           </Card>
 
           <RfqResponseComparison rfq={rfq} />
+
+          {rfq.responses.length ? <QuoteAnalysisPanel rfqId={rfq.id} /> : null}
         </div>
 
         <div className="space-y-6">
