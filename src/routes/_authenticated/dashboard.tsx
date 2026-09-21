@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/common/table-shell";
 import { mockApi } from "@/mocks/api";
+import { ProcurementSummaryCard } from "@/components/ai/procurement-summary";
 import type { DashboardSummary } from "@/types";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -110,6 +111,8 @@ function DashboardPage() {
               );
             })}
           </section>
+
+          <ProcurementSummaryCard />
 
           <section className="grid gap-4 lg:grid-cols-3">
             <article className="rounded-lg border border-border bg-card p-5 shadow-xs lg:col-span-2">

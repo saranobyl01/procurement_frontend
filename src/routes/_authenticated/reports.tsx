@@ -5,6 +5,7 @@ import { SpendAnalysis } from "@/components/reports/spend-analysis";
 import { SupplierScorecard } from "@/components/reports/supplier-scorecard";
 import { SourcingAnalytics } from "@/components/reports/sourcing-analytics";
 import { InventoryValuation } from "@/components/reports/inventory-valuation";
+import { ProcurementSummaryCard } from "@/components/ai/procurement-summary";
 
 export const Route = createFileRoute("/_authenticated/reports")({
   head: () => ({
@@ -22,6 +23,8 @@ function ReportsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Reports" description="Spend, supplier performance, sourcing and inventory analytics." />
+
+      <ProcurementSummaryCard />
 
       <Tabs defaultValue="spend">
         <TabsList className="bg-muted">
