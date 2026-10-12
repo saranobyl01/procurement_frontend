@@ -3,7 +3,8 @@ import { Bell, ChevronDown, LogOut, Moon, Search, Sun, User as UserIcon } from "
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Input } from "@/components/ui/input";
+import { useState } from "react";
+import { CommandPalette } from "./command-palette";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -59,6 +60,7 @@ export function TopBar() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   const pageTitle =
     Object.entries(PAGE_TITLES).find(
@@ -83,20 +85,31 @@ export function TopBar() {
         <span className="hidden text-muted-foreground/40 sm:inline">/</span>
         <span className="truncate font-medium text-foreground">{pageTitle}</span>
       </div>
-      <div className="relative hidden min-w-0 flex-1 md:block">
-        <Search
-          className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-          strokeWidth={1.5}
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
-          placeholder="Search suppliers, RFQs, orders…"
-          aria-label="Global search"
-          className="h-9 max-w-md bg-muted/40 pl-9"
-        />
+      <div className="hidden min-w-0 flex-1 md:block">
+        <button
+          type="button"
+          onClick={() => setPaletteOpen(true)}
+          aria-label="Open search"
+          className="flex h-9 w-full max-w-md items-center gap-2 rounded-md border border-input bg-muted/40 px-3 text-sm text-muted-foreground transition-colors hover:bg-muted"
+        >
+          <Search className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+          <span className="truncate">Search suppliers, RFQs, orders…</span>
+          <kbd className="ml-auto rounded border border-border bg-background px-1.5 py-0.5 font-sans text-[0.65rem]">
+            Ctrl K
+          </kbd>
+        </button>
       </div>
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <div className="ml-auto flex shrink-0 items-center gap-1">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="md:hidden"
+          onClick={() => setPaletteOpen(true)}
+          aria-label="Search"
+        >
+          <Search strokeWidth={1.5} />
+        </Button>
         <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle dark mode">
           {theme === "dark" ? <Sun strokeWidth={1.5} /> : <Moon strokeWidth={1.5} />}
         </Button>
