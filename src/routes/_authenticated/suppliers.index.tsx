@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SupplierFormSheet } from "@/components/suppliers/supplier-form-sheet";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { mockApi } from "@/mocks/api";
+import { DraftEmailDialog } from "@/components/ai/draft-email-dialog";
 import type { Supplier } from "@/types";
 
 export const Route = createFileRoute("/_authenticated/suppliers/")({
@@ -108,16 +109,19 @@ function SuppliersPage() {
                     <td className="px-4 py-3 text-right tabular-nums">{supplier.onTimeRate}%</td>
                     <td className="px-4 py-3 text-right tabular-nums">{supplier.rating.toFixed(1)}</td>
                     <td className="px-4 py-3 text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setEditing(supplier);
-                          setOpen(true);
-                        }}
-                      >
-                        Edit
-                      </Button>
+                      <div className="flex justify-end gap-2">
+                        <DraftEmailDialog supplierId={supplier.id} />
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setEditing(supplier);
+                            setOpen(true);
+                          }}
+                        >
+                          Edit
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
