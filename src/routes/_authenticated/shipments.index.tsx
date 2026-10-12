@@ -62,7 +62,7 @@ function ShipmentsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Tabs className="min-w-0"
           value={status}
-          onValueChange={(value) => navigate({ search: { ...Route.useSearch(), status: value as ShipmentStatus | "all" } })}
+          onValueChange={(value) => navigate({ search: (prev) => ({ ...prev, status: value as ShipmentStatus | "all" }) })}
         >
           <TabsList>
             {(ALL_STATUSES as unknown as (ShipmentStatus | "all")[]).map((key) => (
@@ -81,7 +81,7 @@ function ShipmentsPage() {
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
-              navigate({ search: { ...Route.useSearch(), q: e.target.value } });
+              navigate({ search: (prev) => ({ ...prev, q: e.target.value }) });
             }}
           />
         </div>
