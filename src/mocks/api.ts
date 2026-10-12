@@ -84,7 +84,28 @@ function pushActivity(type: ActivityEntry["type"], message: string, actor: strin
   activityLog = activityLog.slice(0, 50);
 }
 
+export interface SearchIndex {
+  suppliers: Supplier[];
+  rfqs: Rfq[];
+  quotations: Quotation[];
+  purchaseOrders: PurchaseOrder[];
+  shipments: Shipment[];
+  inventory: InventoryItem[];
+}
+
 export const mockApi = {
+  async getSearchIndex(): Promise<SearchIndex> {
+    await latency(120);
+    return {
+      suppliers: [...supplierStore],
+      rfqs: [...rfqStore],
+      quotations: [...quotationStore],
+      purchaseOrders: [...purchaseOrderStore],
+      shipments: [...shipmentStore],
+      inventory: [...inventoryStore],
+    };
+  },
+
   async login(email: string, password: string): Promise<{ token: string; user: User }> {
     await latency(600);
     if (!email.includes("@") || password.length < 6) {
