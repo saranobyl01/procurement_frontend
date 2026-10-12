@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import type { PoStatus } from "@/types";
 import { PO_STATUSES } from "@/types";
 import { useState } from "react";
+import { DraftEmailDialog } from "@/components/ai/draft-email-dialog";
 
 export const Route = createFileRoute("/_authenticated/purchase-orders/$id")({
   head: () => ({
@@ -71,7 +72,17 @@ function PurchaseOrderDetailPage() {
           </Link>
         </Button>
         <div className="flex-1">
-          <PageHeader title={po.reference} description={po.supplierName} />
+          <PageHeader
+            title={po.reference}
+            description={po.supplierName}
+            actions={
+              <DraftEmailDialog
+                supplierId={po.supplierId}
+                purchaseOrderId={po.id}
+                defaultPurpose="order_confirmation"
+              />
+            }
+          />
         </div>
       </div>
 
