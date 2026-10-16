@@ -7,13 +7,13 @@ import {
   ChevronRight,
   FileText,
   Files,
+  FolderOpen,
   LayoutDashboard,
   LogOut,
   Package,
   Settings,
   Ship,
   Sparkles,
-  Truck,
   Users,
 } from "lucide-react";
 import {
@@ -62,7 +62,7 @@ const OPERATIONS: NavItem[] = [
 ];
 
 const WORKSPACE: NavItem[] = [
-  { title: "Documents", url: "/documents", icon: Truck },
+  { title: "Documents", url: "/documents", icon: FolderOpen },
   { title: "AI Assistant", url: "/ai", icon: Sparkles },
   { title: "Reports", url: "/reports", icon: ChartNoAxesColumn },
 ];
